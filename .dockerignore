@@ -1,0 +1,15 @@
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+.git
+.github
+.env
+.env.*
+!.env.example
+tests
+docs
+PLAN.md
+PROGRESS.md
+CHANGELOG.md
