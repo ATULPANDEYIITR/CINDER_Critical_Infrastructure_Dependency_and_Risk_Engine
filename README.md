@@ -9,7 +9,9 @@ CINDER is a defensive decision-support prototype for understanding how essential
 - Validated inventory of assets and directed dependency relationships.
 - Asset risk estimates based on criticality, exposure, likelihood, impact, confidence and mitigation status.
 - Bounded provider-to-dependent risk propagation and non-mutating disruption scenarios.
-- Circular dependency warnings and downstream blast-radius estimates.
+- Circular dependency warnings, strongest-path blast-radius explanations and dependency-driven risk attribution.
+- Simultaneous multi-asset disruption scenarios with before/after comparison.
+- Stateless analysis of validated user-supplied JSON snapshots (up to the schema limits) and JSON round-trip export/import.
 - Responsive dashboard with topology, priority signals, searchable risk register, asset details, scenario lab and JSON export.
 - FastAPI service, OpenAPI documentation, automated tests and baseline browser security headers.
 
@@ -46,15 +48,18 @@ Keep development bound to loopback. Bind to 0.0.0.0 only inside a container or b
 | GET | /api/v1/assets | Analysed asset inventory |
 | GET | /api/v1/dependencies | Directed dependency list |
 | GET | /api/v1/snapshot | Validated input snapshot |
-| POST | /api/v1/scenarios/disruptions | Run a disruption scenario |
+| POST | /api/v1/analysis/custom | Validate and analyse a supplied snapshot without storing it |
+| POST | /api/v1/analysis/blast-radius | Explain strongest dependency paths from an asset to dependent services |
+| POST | /api/v1/scenarios/disruptions | Run a single-asset disruption scenario |
+| POST | /api/v1/scenarios/combined | Evaluate up to 20 simultaneous disruptions against the demo or a supplied snapshot |
 
-Example scenario payload: asset_id = grid-control-west, severity = 85, note = Synthetic provider outage. Severity is constrained to 0–100. Unknown assets return HTTP 404; invalid payloads return HTTP 422.
+Scenario payloads constrain each severity to 0–100. The combined endpoint accepts a list of unique asset IDs and can include a complete validated snapshot. Unknown assets return HTTP 404; invalid payloads return HTTP 422. Custom snapshots are analysed in memory for the request only and are not persisted or shared.
 
 ## Model interpretation
 
 A dependency is directed: **source requires target**. A disruption at the target can therefore affect the source. Edge strength is a modelling assumption from 0 to 1, not a measured failure probability.
 
-The engine creates a local risk estimate from the asset's criticality baseline and confidence/status-weighted signals. It then propagates a damped share of provider risk to dependent assets until convergence or an iteration ceiling is reached. Scores are capped at 100. The resilience index is the complement of the criticality-weighted overall risk score.
+The engine creates a local risk estimate from the asset's criticality baseline and confidence/status-weighted signals. Under the graph convention source requires target, provider risk propagates from target to dependent source. The solver uses a damped, synchronous update until convergence or an iteration ceiling. Scores are capped at 100. The report includes the dominant dependency driver, strongest path to downstream dependents and a criticality-weighted blast-radius indicator. Combined scenarios anchor up to 20 simultaneous shocks. The resilience index is the complement of the criticality-weighted overall risk score.
 
 Read docs/ARCHITECTURE.md for the model details and limitations.
 
@@ -67,7 +72,7 @@ Install requirements-dev.txt, then run:
 - **pytest -q**
 - **node --check web/assets/app.js**
 
-GitHub Actions runs Python checks on versions 3.11, 3.12 and 3.13.
+GitHub Actions runs Python checks on versions 3.11, 3.12 and 3.13. The test configuration explicitly adds the project root to pytest's import path.
 
 ## Container
 

@@ -10,8 +10,13 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .demo import build_demo_snapshot
-from .engine import analyze, analyze_asset, simulate_disruption
-from .models import ScenarioRequest
+from .engine import analyze, analyze_asset, blast_radius, simulate_disruption, simulate_disruptions
+from .models import (
+    BlastRadiusRequest,
+    CombinedScenarioRequest,
+    InfrastructureSnapshot,
+    ScenarioRequest,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB_DIR = ROOT / "web"
@@ -25,6 +30,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
+
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next: Any):
@@ -40,8 +46,10 @@ async def security_headers(request: Request, call_next: Any):
     )
     return response
 
+
 if (WEB_DIR / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")
+
 
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
@@ -50,17 +58,36 @@ def home() -> FileResponse:
         raise HTTPException(status_code=503, detail="Dashboard assets are not installed")
     return FileResponse(index)
 
+
 @app.get("/api/health", tags=["system"])
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "CINDER", "version": __version__}
+
 
 @app.get("/api/v1/overview", tags=["analysis"])
 def overview() -> dict[str, Any]:
     return analyze(_snapshot)["summary"]
 
+
 @app.get("/api/v1/analysis", tags=["analysis"])
 def full_analysis() -> dict[str, Any]:
     return analyze(_snapshot)
+
+
+@app.post("/api/v1/analysis/custom", tags=["analysis"])
+def custom_analysis(snapshot: InfrastructureSnapshot) -> dict[str, Any]:
+    """Validate and analyse a caller-supplied snapshot without storing it."""
+    return analyze(snapshot)
+
+
+@app.post("/api/v1/analysis/blast-radius", tags=["analysis"])
+def asset_blast_radius(request: BlastRadiusRequest) -> dict[str, Any]:
+    snapshot = request.snapshot or _snapshot
+    result = blast_radius(snapshot, request.asset_id, request.min_strength)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Asset not found")
+    return result
+
 
 @app.get("/api/v1/analysis/{asset_id}", tags=["analysis"])
 def asset_analysis(asset_id: str) -> dict[str, Any]:
@@ -69,21 +96,36 @@ def asset_analysis(asset_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Asset not found")
     return result
 
+
 @app.get("/api/v1/assets", tags=["inventory"])
 def assets() -> list[dict[str, Any]]:
     return analyze(_snapshot)["assets"]
+
 
 @app.get("/api/v1/dependencies", tags=["inventory"])
 def dependencies() -> list[dict[str, Any]]:
     return analyze(_snapshot)["dependencies"]
 
+
 @app.get("/api/v1/snapshot", tags=["inventory"])
 def snapshot() -> dict[str, Any]:
     return _snapshot.model_dump(mode="json")
+
 
 @app.post("/api/v1/scenarios/disruptions", tags=["scenarios"])
 def disruption_scenario(request: ScenarioRequest) -> dict[str, Any]:
     result = simulate_disruption(_snapshot, request.asset_id, request.severity, request.note)
     if result is None:
         raise HTTPException(status_code=404, detail="Asset not found")
+    return result
+
+
+@app.post("/api/v1/scenarios/combined", tags=["scenarios"])
+def combined_disruption_scenario(request: CombinedScenarioRequest) -> dict[str, Any]:
+    """Evaluate multiple simultaneous disruptions against a sample or supplied snapshot."""
+    snapshot = request.snapshot or _snapshot
+    shocks = {item.asset_id: item.severity for item in request.disruptions}
+    result = simulate_disruptions(snapshot, shocks, request.note)
+    if result is None:
+        raise HTTPException(status_code=404, detail="One or more assets were not found")
     return result

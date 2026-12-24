@@ -2,6 +2,7 @@
 from fastapi.testclient import TestClient
 
 from src.cinder.api import app
+from src.cinder.demo import build_demo_snapshot
 
 client = TestClient(app)
 
@@ -30,12 +31,60 @@ def test_disruption_scenario_and_input_validation():
         "asset_id": "grid-control-west", "severity": 95
     })
     assert response.status_code == 200
-    assert response.json()["scenario"]["severity"] == 95
+    assert response.json()["scenario"]["disruptions"][0]["severity"] == 95
     missing = client.post("/api/v1/scenarios/disruptions", json={
         "asset_id": "not-an-asset", "severity": 95
     })
     assert missing.status_code == 404
     invalid = client.post("/api/v1/scenarios/disruptions", json={
         "asset_id": "grid-control-west", "severity": 101
+    })
+    assert invalid.status_code == 422
+
+
+def test_custom_snapshot_analysis_is_stateless():
+    snapshot = build_demo_snapshot().model_dump(mode="json")
+    response = client.post("/api/v1/analysis/custom", json=snapshot)
+    assert response.status_code == 200
+    assert response.json()["summary"]["asset_count"] == 9
+    assert client.get("/api/v1/snapshot").json()["assets"][0]["id"] == "grid-control-west"
+
+
+def test_blast_radius_accepts_custom_snapshot_and_returns_explainable_path():
+    response = client.post("/api/v1/analysis/blast-radius", json={
+        "asset_id": "grid-control-west",
+        "snapshot": build_demo_snapshot().model_dump(mode="json"),
+        "min_strength": 0.05,
+    })
+    assert response.status_code == 200
+    assert response.json()["source"]["id"] == "grid-control-west"
+    assert response.json()["impacted_asset_count"] > 0
+
+
+def test_combined_scenario_accepts_multiple_custom_disruptions():
+    snapshot = build_demo_snapshot().model_dump(mode="json")
+    response = client.post("/api/v1/scenarios/combined", json={
+        "snapshot": snapshot,
+        "disruptions": [
+            {"asset_id": "grid-control-west", "severity": 100},
+            {"asset_id": "identity-cloud", "severity": 90},
+        ],
+        "note": "Synthetic simultaneous service disruption",
+    })
+    assert response.status_code == 200
+    assert len(response.json()["scenario"]["disruptions"]) == 2
+    assert response.json()["risk_delta"] > 0
+
+
+def test_combined_scenario_rejects_duplicate_assets_and_out_of_range_severity():
+    duplicate = client.post("/api/v1/scenarios/combined", json={
+        "disruptions": [
+            {"asset_id": "grid-control-west", "severity": 80},
+            {"asset_id": "grid-control-west", "severity": 90},
+        ]
+    })
+    assert duplicate.status_code == 422
+    invalid = client.post("/api/v1/scenarios/combined", json={
+        "disruptions": [{"asset_id": "grid-control-west", "severity": 101}]
     })
     assert invalid.status_code == 422

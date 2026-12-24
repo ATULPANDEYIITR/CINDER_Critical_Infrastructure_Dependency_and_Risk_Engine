@@ -1,5 +1,4 @@
 """Validated domain models for CINDER snapshots and scenarios."""
-
 from __future__ import annotations
 
 from typing import Literal
@@ -21,7 +20,7 @@ class Asset(StrictModel):
 
 
 class Dependency(StrictModel):
-    """A directed dependency: ``source`` requires ``target`` to operate."""
+    """A directed dependency: source requires target to operate."""
 
     source: str = Field(min_length=2, max_length=64)
     target: str = Field(min_length=2, max_length=64)
@@ -81,3 +80,33 @@ class ScenarioRequest(StrictModel):
     asset_id: str = Field(min_length=2, max_length=64)
     severity: int = Field(ge=0, le=100)
     note: str = Field(default="User-defined disruption scenario", max_length=240)
+
+
+class ScenarioShock(StrictModel):
+    asset_id: str = Field(min_length=2, max_length=64)
+    severity: int = Field(ge=0, le=100)
+
+
+class CombinedScenarioRequest(StrictModel):
+    """Multiple simultaneous shocks evaluated against one optional snapshot."""
+
+    disruptions: list[ScenarioShock] = Field(min_length=1, max_length=20)
+    note: str = Field(default="Combined user-defined disruption scenario", max_length=240)
+    snapshot: InfrastructureSnapshot | None = None
+
+    @model_validator(mode="after")
+    def validate_unique_known_assets(self) -> "CombinedScenarioRequest":
+        asset_ids = [item.asset_id for item in self.disruptions]
+        if len(asset_ids) != len(set(asset_ids)):
+            raise ValueError("A combined scenario may contain each asset only once")
+        if self.snapshot is not None:
+            known_assets = {asset.id for asset in self.snapshot.assets}
+            if not set(asset_ids).issubset(known_assets):
+                raise ValueError("Every disruption must reference an asset in the supplied snapshot")
+        return self
+
+
+class BlastRadiusRequest(StrictModel):
+    asset_id: str = Field(min_length=2, max_length=64)
+    snapshot: InfrastructureSnapshot | None = None
+    min_strength: float = Field(default=0.05, ge=0.01, le=1.0)

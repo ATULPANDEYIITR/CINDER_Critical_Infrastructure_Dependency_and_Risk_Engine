@@ -1,6 +1,6 @@
 # CINDER progress
 
-**Current status:** application foundation implemented; documentation and CI configuration prepared; production deployment is not authorised or configured.
+**Current status:** advanced analytical foundation implemented and published; CI repair and advanced features have been pushed; final hosted verification is pending. Production deployment is not authorised or configured.
 
 ## Completed
 
@@ -13,13 +13,18 @@
 - Added tests for model validation, cycles, bounds, scenario propagation, immutability and API contracts.
 - Added runtime/dev dependency separation, CI workflow, Dependabot, environment template, Docker and Compose configuration.
 - Added README, delivery plan, changelog and architecture/security/deployment documents.
-- Corrected scenario propagation so an applied disruption remains anchored throughout the iterative calculation.
+- Corrected the dependency propagation direction: disruption at a provider now propagates to assets that require it.
+- Added strongest-path blast-radius explanations and dominant dependency risk attribution.
+- Added simultaneous multi-asset scenarios and stateless custom JSON snapshot analysis.
+- Added dashboard snapshot import, multi-select disruption controls and per-asset impact-path detail.
+- Fixed pytest import discovery by adding the repository root to pyproject.toml.
 
 ## Verification evidence
 
 - Baseline: starter scaffold only; original test used an unconditional assertion.
 - Container DNS could not resolve github.com; a fresh clone was unavailable.
-- The pre-publication local implementation check completed with 13 passing tests; Python compilation and JavaScript syntax checks passed. The published code was subsequently refined, so the hosted CI run is authoritative for the committed tree.
+- The initial hosted CI run failed during pytest collection because the repository root was absent from pytest's import path. Ruff and Python compilation passed. The project-root import-path fix is committed; the next hosted run must confirm it.
+- The previous pre-publication 13-test result predates the current implementation and is not evidence for the latest tree.
 - GitHub write access was confirmed and a fast-forward update to main succeeded.
 - Branch-protection details are unreadable through the connected integration (403).
 - The integration does not expose a tag-creation action. A backup branch exists; no force push or history rewrite was used.
@@ -27,7 +32,7 @@
 
 ## Pending / blocked
 
-- Confirm GitHub Actions results after the CI workflow is pushed.
+- Confirm hosted CI results after the import-path fix and advanced feature commit.
 - Fresh clone and independent README-only verification remain blocked by container DNS resolution for github.com.
 - Tag backup-before-agent was not created because no tag/reference-creation action is available; the backup branch exists.
 - Live data adapter, durable persistence, authentication/authorisation, audit, monitoring and recovery require approved operator requirements and infrastructure.

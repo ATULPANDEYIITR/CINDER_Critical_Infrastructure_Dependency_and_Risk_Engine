@@ -10,11 +10,12 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 - [x] Referential-integrity, duplicate-ID, duplicate-edge and self-dependency validation.
 - [x] Deterministic local risk scoring with confidence and mitigation-status weighting.
 - [x] Bounded cascade propagation with persistent scenario shocks.
-- [x] Circular dependency warnings and downstream reachability estimates.
-- [x] Non-mutating disruption scenarios and JSON output.
+- [x] Circular dependency warnings, strongest-path blast-radius explanations and risk attribution.
+- [x] Non-mutating single-asset and simultaneous multi-asset disruption scenarios.
+- [x] Stateless custom snapshot analysis with validated JSON import/export.
 - [x] Responsive dashboard with topology, signals, risk register and scenario lab.
 - [x] Accessible focus states, labels, keyboard operation and reduced-motion support.
-- [x] API health, overview, inventory, analysis and scenario endpoints.
+- [x] API health, overview, inventory, custom analysis, blast-radius explanation and scenario endpoints.
 - [x] Unit and API contract tests for key behaviours and invalid inputs.
 - [x] Runtime/dev dependency separation, GitHub Actions CI and Dependabot.
 - [x] Environment example, ignore rules, Docker image and hardened Compose profile.
@@ -28,9 +29,10 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 
 1. Core model and API — completed. Explicit schema, bounded analysis and stable JSON contracts.
 2. Operator-facing interface — completed. Responsive topology, ranked register, signals and scenario lab.
-3. Quality and delivery automation — configured. Tests, lint/static checks, dependency automation and non-root container profile.
-4. Operational hardening — pending external prerequisites. Storage, access control, ingestion, audit, monitoring and backup require an approved operator and threat model.
-5. Release and deployment — pending. Complete after production gates are reviewed and a deployment target is provisioned.
+3. Quality and delivery automation — configured. Tests, lint/static checks, Python matrix, dependency automation and non-root container profile.
+4. Advanced analytical workflows — completed. Multi-shock scenarios, custom stateless snapshots, dominant risk drivers and strongest dependency paths.
+5. Operational hardening — pending external prerequisites. Storage, access control, ingestion, audit, monitoring and backup require an approved operator and threat model.
+6. Release and deployment — pending. Complete after production gates are reviewed and a deployment target is provisioned.
 
 ## Design decisions
 

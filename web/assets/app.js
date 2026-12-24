@@ -1,6 +1,6 @@
 "use strict";
 
-const state = { report: null, snapshot: null, visibleAssets: [], toastTimer: null };
+const state = { report: null, snapshot: null, visibleAssets: [], toastTimer: null, customData: false };
 const $ = (id) => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
 const format = (value) => Number(value).toFixed(1);
@@ -28,6 +28,7 @@ function svg(tag, attrs = {}) {
 }
 
 async function loadData() {
+  state.customData = false;
   const [analysisResponse, snapshotResponse] = await Promise.all([
     fetch("/api/v1/analysis", { headers: { Accept: "application/json" } }),
     fetch("/api/v1/snapshot", { headers: { Accept: "application/json" } })
@@ -180,7 +181,7 @@ function renderRegister() {
   $("register-count").textContent = `Showing ${rows.length} of ${state.report.assets.length} assets`;
 }
 
-function openAsset(assetId) {
+async function openAsset(assetId) {
   const asset = state.report.assets.find((item) => item.id === assetId);
   if (!asset) return;
   const detail = $("asset-detail");
@@ -209,19 +210,52 @@ function openAsset(assetId) {
   related.forEach((edge) => linkList.append(element("li", "", `${edge.source_name} requires ${edge.target_name} · strength ${Math.round(edge.strength * 100)}%`)));
   if (!related.length) linkList.append(element("li", "", "No direct links recorded."));
   detail.append(linkList);
-  if (profile?.exposed) detail.append(element("p", "exposure-flag", "Externally exposed in the synthetic dataset"));
+  if (profile?.exposed) detail.append(element("p", "exposure-flag", "Externally exposed in the current dataset"));
+  const impactHeading = element("h3", "detail-heading", "Explainable downstream blast radius");
+  const impactList = element("div", "blast-path-list", "Calculating dependency paths…");
+  detail.append(impactHeading, impactList);
+  detail.dataset.assetId = assetId;
   $("asset-dialog").showModal();
+  try {
+    const response = await fetch("/api/v1/analysis/blast-radius", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ asset_id: assetId, snapshot: state.snapshot, min_strength: 0.05 })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Blast-radius analysis failed.");
+    if (detail.dataset.assetId !== assetId) return;
+    impactList.replaceChildren();
+    if (!data.impacted_assets.length) {
+      impactList.append(element("p", "muted", "No dependent services meet the path-strength threshold."));
+    }
+    data.impacted_assets.slice(0, 8).forEach((item) => {
+      const row = element("div", "blast-path-row");
+      const copy = element("div", "blast-path-copy");
+      copy.append(element("strong", "", item.name));
+      copy.append(element("small", "", item.path.map((step) => step.name).join(" → ")));
+      row.append(copy, element("span", "blast-path-score", `${Math.round(item.path_strength * 100)}% path`));
+      impactList.append(row);
+    });
+    if (data.impacted_asset_count > 8) {
+      impactList.append(element("p", "muted", `${data.impacted_asset_count - 8} additional dependent services not shown.`));
+    }
+  } catch (error) {
+    impactList.replaceChildren(element("p", "error-state", error.message));
+  }
 }
 
 async function runScenario(event) {
   event.preventDefault();
   const button = $("scenario-form").querySelector("button[type=submit]");
+  const selected = Array.from($("scenario-assets").selectedOptions).map((option) => option.value);
+  if (!selected.length) { showToast("Select at least one asset to disrupt."); return; }
   button.disabled = true; button.textContent = "Calculating cascade…";
   try {
-    const response = await fetch("/api/v1/scenarios/disruptions", {
+    const severity = Number($("scenario-severity").value);
+    const response = await fetch("/api/v1/scenarios/combined", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ asset_id: $("scenario-asset").value,
-        severity: Number($("scenario-severity").value),
+      body: JSON.stringify({ snapshot: state.snapshot,
+        disruptions: selected.map((asset_id) => ({ asset_id, severity })),
         note: $("scenario-note").value || "User-defined disruption scenario" })
     });
     const data = await response.json();
@@ -232,7 +266,7 @@ async function runScenario(event) {
 }
 
 function renderScenario(data) {
-  $("scenario-caption").textContent = `${data.scenario.asset_name} · severity ${data.scenario.severity}/100`;
+  $("scenario-caption").textContent = `${data.scenario.disruptions.map((item) => item.asset_name).join(" + ")} · multi-event severity`;
   const host = $("scenario-results"); host.replaceChildren();
   const delta = element("div", "scenario-delta");
   delta.append(element("small", "", "CHANGE IN SYSTEMIC RISK"),
@@ -251,16 +285,46 @@ function renderScenario(data) {
 }
 
 function populateScenarioAssets() {
-  const select = $("scenario-asset"); select.replaceChildren();
-  state.report.assets.forEach((asset) => {
+  const select = $("scenario-assets"); select.replaceChildren();
+  state.report.assets.forEach((asset, index) => {
     const option = element("option", "", `${asset.name} · ${asset.sector}`);
-    option.value = asset.id; select.append(option);
+    option.value = asset.id;
+    option.selected = index === 0;
+    select.append(option);
   });
+}
+
+async function importSnapshot(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast("Snapshot file must be 5 MB or smaller."); return; }
+  try {
+    const parsed = JSON.parse(await file.text());
+    const candidate = parsed && parsed.snapshot && parsed.analysis ? parsed.snapshot : parsed;
+    const response = await fetch("/api/v1/analysis/custom", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(candidate)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const detail = Array.isArray(result.detail) ? result.detail.map((item) => item.msg).join("; ") : result.detail;
+      throw new Error(detail || "Snapshot validation failed.");
+    }
+    state.snapshot = candidate;
+    state.report = result;
+    state.customData = true;
+    render();
+    $("environment-label").lastChild.textContent = " CUSTOM SNAPSHOT";
+    showToast("Snapshot validated and analysed in memory.");
+  } catch (error) {
+    showToast(error instanceof SyntaxError ? "The selected file is not valid JSON." : error.message);
+  } finally {
+    $("snapshot-file").value = "";
+  }
 }
 
 function exportSnapshot() {
   const payload = { exported_at: new Date().toISOString(), model_version: "1.0.0",
-    disclaimer: "Synthetic demonstration data. Not an operational assessment.",
+    disclaimer: state.customData ? "User-supplied snapshot. Confirm provenance and authorisation before use." : "Synthetic demonstration data. Not an operational assessment.",
     snapshot: state.snapshot, analysis: state.report };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -276,6 +340,8 @@ $("scenario-severity").addEventListener("input", () => {
 });
 $("scenario-form").addEventListener("submit", runScenario);
 $("export-button").addEventListener("click", exportSnapshot);
+$("import-button").addEventListener("click", () => $("snapshot-file").click());
+$("snapshot-file").addEventListener("change", (event) => importSnapshot(event.target.files?.[0]));
 
 loadData().catch((error) => {
   $("model-status").textContent = "Service unavailable";

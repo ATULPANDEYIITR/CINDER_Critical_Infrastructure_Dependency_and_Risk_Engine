@@ -193,3 +193,14 @@ footer i { width: 5px; height: 5px; margin: 0 5px 1px; background: var(--green);
 .width-90 { width: 90%; }
 .width-95 { width: 95%; }
 .width-100 { width: 100%; }
+
+/* Advanced analysis controls */
+.scenario-form select[multiple] { min-height: 118px; padding: 8px; }
+.scenario-form select[multiple] option { padding: 5px 7px; border-radius: 4px; }
+.field-help { color: #8290a8; font-size: 9px; margin-top: -6px; }
+.blast-path-list { display: grid; gap: 7px; margin-top: 8px; }
+.blast-path-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #0c1320; }
+.blast-path-copy { min-width: 0; display: grid; gap: 3px; }
+.blast-path-copy strong { color: #e0e7f2; font-size: 10px; }
+.blast-path-copy small { color: var(--muted); font-size: 8px; overflow-wrap: anywhere; }
+.blast-path-score { color: #e9a7ae; white-space: nowrap; font-size: 9px; }

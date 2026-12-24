@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- Simultaneous disruption scenarios for up to 20 distinct assets.
+- Stateless analysis of caller-supplied, schema-validated snapshots.
+- Strongest-path downstream blast-radius explanations and dominant dependency risk attribution.
+- Dashboard import of snapshot JSON and combined disruption selection.
+
+### Fixed
+- Corrected propagation direction so target/provider disruption affects its dependent source assets.
+- Configured pytest to resolve the project root during CI collection.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

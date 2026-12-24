@@ -12,7 +12,7 @@
 
 ## Explicit limitations
 
-The prototype has no authentication, authorisation, audit log, persistence, multi-tenant isolation, rate limiting, WAF, security monitoring or backup process. The scenario endpoint changes only an in-memory calculation; it does not operate equipment, contact external services or write a permanent record.
+The prototype has no authentication, authorisation, audit log, persistence, multi-tenant isolation, rate limiting, WAF, security monitoring or backup process. The scenario endpoints change only an in-memory calculation; they do not operate equipment, contact external services or write a permanent record. Custom snapshot analysis accepts caller-supplied JSON subject to strict schema and collection-size limits; the server does not persist that payload. The browser import control rejects files above 5 MB.
 
 The bundled dataset is synthetic and must remain labelled as such. Real infrastructure information requires classification and access-control design before ingestion.
 

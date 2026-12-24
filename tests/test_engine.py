@@ -3,20 +3,25 @@ import pytest
 from pydantic import ValidationError
 
 from src.cinder.demo import build_demo_snapshot
-from src.cinder.engine import analyze, analyze_asset, simulate_disruption
-from src.cinder.models import Asset, Dependency, InfrastructureSnapshot
+from src.cinder.engine import (
+    analyze,
+    analyze_asset,
+    blast_radius,
+    simulate_disruption,
+    simulate_disruptions,
+)
+from src.cinder.models import Asset, CombinedScenarioRequest, Dependency, InfrastructureSnapshot
 
 
 def test_demo_contains_synthetic_assets_dependencies_and_signals():
-    snapshot = build_demo_snapshot()
-    report = analyze(snapshot)
+    report = analyze(build_demo_snapshot())
     assert report["summary"]["asset_count"] == 9
     assert report["summary"]["dependency_count"] == 15
     assert report["summary"]["signal_count"] == 6
     assert report["summary"]["overall_risk"] >= 0
 
 
-def test_provider_disruption_propagates_to_dependent_hospital():
+def test_provider_disruption_propagates_in_the_correct_direction():
     snapshot = build_demo_snapshot()
     before = analyze_asset(snapshot, "hospital-network")["asset"]["score"]
     result = simulate_disruption(snapshot, "grid-control-west", 100)
@@ -35,6 +40,7 @@ def test_unknown_asset_is_not_found():
     snapshot = build_demo_snapshot()
     assert analyze_asset(snapshot, "unknown-asset") is None
     assert simulate_disruption(snapshot, "unknown-asset", 90) is None
+    assert blast_radius(snapshot, "unknown-asset") is None
 
 
 def test_unknown_dependency_reference_is_rejected():
@@ -74,7 +80,52 @@ def test_cycles_are_reported_and_scores_stay_bounded():
 
 
 def test_zero_severity_has_no_impact():
-    snapshot = build_demo_snapshot()
-    result = simulate_disruption(snapshot, "grid-control-west", 0)
+    result = simulate_disruption(build_demo_snapshot(), "grid-control-west", 0)
     assert result["risk_delta"] == 0
     assert result["resilience_delta"] == 0
+
+
+def test_combined_scenario_applies_multiple_simultaneous_shocks():
+    result = simulate_disruptions(build_demo_snapshot(), {
+        "grid-control-west": 100,
+        "identity-cloud": 90,
+    })
+    assert len(result["scenario"]["disruptions"]) == 2
+    assert result["risk_delta"] > 0
+    assert any(item["delta"] > 0 for item in result["changes"])
+
+
+def test_combined_scenario_rejects_unknown_assets():
+    assert simulate_disruptions(build_demo_snapshot(), {"unknown-asset": 100}) is None
+
+
+def test_blast_radius_explains_provider_to_dependent_paths():
+    result = blast_radius(build_demo_snapshot(), "grid-control-west")
+    hospital = next(item for item in result["impacted_assets"]
+                    if item["id"] == "hospital-network")
+    assert result["impacted_asset_count"] > 0
+    assert hospital["path"][0]["id"] == "grid-control-west"
+    assert hospital["path"][-1]["id"] == "hospital-network"
+    assert 0 < hospital["path_strength"] <= 1
+
+
+def test_asset_risk_explains_when_a_dependency_is_the_dominant_driver():
+    report = analyze(build_demo_snapshot())
+    hospital = next(item for item in report["assets"] if item["id"] == "hospital-network")
+    assert hospital["risk_source"] in {"local", "dependency"}
+    if hospital["risk_source"] == "dependency":
+        assert hospital["dominant_dependency"]["provider_id"]
+        assert hospital["dominant_dependency"]["contribution"] > 0
+
+
+def test_combined_request_rejects_duplicate_and_unknown_disruptions():
+    with pytest.raises(ValidationError):
+        CombinedScenarioRequest(disruptions=[
+            {"asset_id": "grid-control-west", "severity": 80},
+            {"asset_id": "grid-control-west", "severity": 90},
+        ])
+    with pytest.raises(ValidationError):
+        CombinedScenarioRequest(
+            snapshot=build_demo_snapshot(),
+            disruptions=[{"asset_id": "unknown-asset", "severity": 80}],
+        )

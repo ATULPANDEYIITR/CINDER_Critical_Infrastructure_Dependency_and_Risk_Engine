@@ -20,7 +20,7 @@
     <nav class="topnav" aria-label="Main navigation">
       <a class="active" href="#overview">Overview</a><a href="#network">Dependency map</a><a href="#risk-register">Risk register</a><a href="#scenario-lab">Scenario lab</a>
     </nav>
-    <div class="top-actions"><span class="environment"><i></i> SYNTHETIC DATA</span><button id="export-button" class="button button-quiet" type="button">Export JSON <span aria-hidden="true">↗</span></button></div>
+    <div class="top-actions"><span class="environment" id="environment-label"><i></i> SYNTHETIC DATA</span><button id="import-button" class="button button-quiet" type="button">Import snapshot</button><input id="snapshot-file" type="file" accept=".json,application/json" hidden><button id="export-button" class="button button-quiet" type="button">Export JSON <span aria-hidden="true">↗</span></button></div>
   </header>
 
   <main class="page">
@@ -61,12 +61,12 @@
     <section class="scenario-grid" id="scenario-lab">
       <article class="panel scenario-panel"><div class="panel-heading"><div><p class="eyebrow">04 / WHAT-IF ANALYSIS</p><h2>Disruption scenario lab</h2><p class="subheading">Introduce a synthetic service disruption and observe the modelled cascade.</p></div><span class="lab-mark">C / 04</span></div>
         <form id="scenario-form" class="scenario-form">
-          <label>Asset to disrupt<select id="scenario-asset" required></select></label>
+          <label>Assets to disrupt<select id="scenario-assets" multiple size="4" required aria-describedby="scenario-assets-help"></select><small id="scenario-assets-help" class="field-help">Select one or more services. Use Ctrl or Command to select multiple.</small></label>
           <div class="range-row"><label for="scenario-severity">Disruption severity</label><output id="severity-value" for="scenario-severity">75 / 100</output></div>
           <input id="scenario-severity" type="range" min="0" max="100" step="5" value="75">
           <label>Scenario note<input id="scenario-note" maxlength="240" value="Synthetic provider outage" placeholder="Describe the scenario"></label>
           <button class="button button-primary" type="submit">Run propagation model <span aria-hidden="true">→</span></button>
-          <p class="form-foot">Runs locally against the example dataset. No operational systems are contacted.</p>
+          <p class="form-foot">Runs against the active dataset in memory. No operational systems are contacted.</p>
         </form>
       </article>
       <article class="panel results-panel" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">SCENARIO OUTPUT</p><h2>System impact</h2><p class="subheading" id="scenario-caption">Run a scenario to populate the impact analysis.</p></div><span class="status-dot"></span></div>
