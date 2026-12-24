@@ -24,7 +24,8 @@
 - Baseline: starter scaffold only; original test used an unconditional assertion.
 - Container DNS could not resolve github.com; a fresh clone was unavailable.
 - The initial hosted CI run failed during pytest collection because the repository root was absent from pytest's import path. Ruff and Python compilation passed. The project-root import-path fix is committed; the next hosted run must confirm it.
-- The previous pre-publication 13-test result predates the current implementation and is not evidence for the latest tree.
+- A clean temporary verification copy of the advanced backend completed 21 tests successfully under Python 3.13. The hosted matrix remains authoritative for the exact pushed tree and browser asset checks.
+- JavaScript syntax, Docker build and the full Python 3.11/3.12 matrix remain awaiting hosted runner capacity.
 - GitHub write access was confirmed and a fast-forward update to main succeeded.
 - Branch-protection details are unreadable through the connected integration (403).
 - The integration does not expose a tag-creation action. A backup branch exists; no force push or history rewrite was used.

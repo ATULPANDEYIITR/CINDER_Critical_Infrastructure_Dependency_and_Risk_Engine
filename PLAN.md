@@ -19,7 +19,7 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 - [x] Unit and API contract tests for key behaviours and invalid inputs.
 - [x] Runtime/dev dependency separation, GitHub Actions CI and Dependabot.
 - [x] Environment example, ignore rules, Docker image and hardened Compose profile.
-- [x] README, architecture, security, deployment, changelog and progress documentation.
+- [x] README, architecture, model card, data dictionary, security, deployment, changelog and progress documentation.
 - [ ] Confirm hosted CI on all Python matrix versions.
 - [ ] Re-clone and verify from README instructions in an independent environment.
 - [ ] Production gate: approved data adapter, identity/access controls, persistence, audit and monitoring.

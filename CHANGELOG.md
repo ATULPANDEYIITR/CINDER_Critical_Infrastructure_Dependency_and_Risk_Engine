@@ -7,6 +7,7 @@
 - Stateless analysis of caller-supplied, schema-validated snapshots.
 - Strongest-path downstream blast-radius explanations and dominant dependency risk attribution.
 - Dashboard import of snapshot JSON and combined disruption selection.
+- Model card and data dictionary documenting assumptions, schemas, validation and intended-use boundaries.
 
 ### Fixed
 - Corrected propagation direction so target/provider disruption affects its dependent source assets.

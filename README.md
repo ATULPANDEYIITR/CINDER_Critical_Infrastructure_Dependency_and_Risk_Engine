@@ -61,7 +61,7 @@ A dependency is directed: **source requires target**. A disruption at the target
 
 The engine creates a local risk estimate from the asset's criticality baseline and confidence/status-weighted signals. Under the graph convention source requires target, provider risk propagates from target to dependent source. The solver uses a damped, synchronous update until convergence or an iteration ceiling. Scores are capped at 100. The report includes the dominant dependency driver, strongest path to downstream dependents and a criticality-weighted blast-radius indicator. Combined scenarios anchor up to 20 simultaneous shocks. The resilience index is the complement of the criticality-weighted overall risk score.
 
-Read docs/ARCHITECTURE.md for the model details and limitations.
+Read docs/ARCHITECTURE.md for graph and solver details, docs/MODEL_CARD.md for intended use and limitations, and docs/DATA_DICTIONARY.md for the versioned JSON contract.
 
 ## Development and tests
 
