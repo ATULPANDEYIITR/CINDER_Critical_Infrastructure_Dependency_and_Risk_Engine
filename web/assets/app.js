@@ -154,8 +154,8 @@ function renderRegister() {
     const scoreWrap = element("div", "score-cell");
     scoreWrap.append(element("strong", "", format(asset.score)));
     const bar = element("span", "score-track");
-    const fill = element("i", bandClass(asset.band));
-    fill.style.width = `${asset.score}%`;
+    const width = Math.max(0, Math.min(100, Math.round(asset.score / 5) * 5));
+    const fill = element("i", `${bandClass(asset.band)} width-${width}`);
     bar.append(fill); scoreWrap.append(bar); score.append(scoreWrap);
     const level = element("td");
     level.append(element("span", `band-pill ${bandClass(asset.band)}`, asset.band.toUpperCase()));
