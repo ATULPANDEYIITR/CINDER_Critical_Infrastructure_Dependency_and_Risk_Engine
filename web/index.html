@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c14">
+  <meta name="description" content="CINDER maps critical infrastructure dependencies, quantifies systemic risk and explores synthetic disruption scenarios.">
+  <title>CINDER | Infrastructure Risk Intelligence</title>
+  <link rel="icon" href="/assets/cinder-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CINDER home">
+      <img src="/assets/cinder-mark.svg" alt="" width="34" height="34">
+      <span><strong>CINDER</strong><small>DEPENDENCY INTELLIGENCE</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a class="active" href="#overview">Overview</a><a href="#network">Dependency map</a><a href="#risk-register">Risk register</a><a href="#scenario-lab">Scenario lab</a>
+    </nav>
+    <div class="top-actions"><span class="environment"><i></i> SYNTHETIC DATA</span><button id="export-button" class="button button-quiet" type="button">Export JSON <span aria-hidden="true">↗</span></button></div>
+  </header>
+
+  <main class="page">
+    <section class="hero" id="overview">
+      <div><p class="eyebrow">CRITICAL INFRASTRUCTURE / SYSTEMIC RISK</p>
+        <h1>See the dependencies.<br><span>Understand the impact.</span></h1>
+        <p class="hero-copy">A decision-support workspace for mapping interconnected services, prioritising exposure and testing disruption scenarios.</p>
+      </div>
+      <div class="hero-meta"><span class="pulse"></span><div><strong>MODEL STATUS</strong><small id="model-status">Connecting to analysis engine…</small></div></div>
+    </section>
+
+    <section class="metric-grid" aria-label="System overview">
+      <article class="metric-card"><div class="metric-top"><span>ASSETS MAPPED</span><span class="metric-icon">◈</span></div><strong id="metric-assets">—</strong><small>Across mapped sectors</small></article>
+      <article class="metric-card"><div class="metric-top"><span>DEPENDENCY LINKS</span><span class="metric-icon">⌘</span></div><strong id="metric-links">—</strong><small>Directed relationships</small></article>
+      <article class="metric-card metric-risk"><div class="metric-top"><span>HIGH / CRITICAL</span><span class="metric-icon">△</span></div><strong id="metric-high">—</strong><small>Assets requiring attention</small></article>
+      <article class="metric-card"><div class="metric-top"><span>RESILIENCE INDEX</span><span class="metric-icon">◌</span></div><strong id="metric-resilience">—<em>/100</em></strong><small>Inverse of weighted risk score</small></article>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel network-panel" id="network">
+        <div class="panel-heading"><div><p class="eyebrow">01 / CONNECTIVITY</p><h2>Dependency topology</h2><p class="subheading">A provider outage can cascade to services that depend on it.</p></div><span class="legend"><i></i> Dependency flow</span></div>
+        <div class="network-stage"><svg id="network-map" viewBox="0 0 760 390" role="img" aria-label="Interactive dependency network"></svg><div id="network-empty" class="empty-state" hidden>Dependency map is not available.</div></div>
+        <div class="network-foot"><span><b id="network-node-count">—</b> nodes</span><span><b id="network-edge-count">—</b> relationships</span><span>Select a node to inspect its profile</span></div>
+      </article>
+      <aside class="panel signals-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / ATTENTION</p><h2>Priority signals</h2><p class="subheading">Current observations in the sample dataset.</p></div><span class="count-pill" id="signal-count">0</span></div>
+        <div id="signal-list" class="signal-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        <div class="panel-note">Signal confidence and status adjust its contribution to the local risk estimate.</div>
+      </aside>
+    </section>
+
+    <section class="panel register-panel" id="risk-register">
+      <div class="panel-heading register-heading"><div><p class="eyebrow">03 / PRIORITISATION</p><h2>Infrastructure risk register</h2><p class="subheading">Ranked by propagated risk, then criticality.</p></div><div class="filters"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="asset-search" type="search" placeholder="Search assets or sectors" aria-label="Search assets or sectors"></label><select id="band-filter" aria-label="Filter by risk level"><option value="all">All risk levels</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>ASSET / SECTOR</th><th>RISK SCORE</th><th>LEVEL</th><th>CRITICALITY</th><th>DEPENDENTS</th><th>BLAST RADIUS</th></tr></thead><tbody id="asset-rows"><tr><td colspan="6" class="loading-row">Calculating asset exposure…</td></tr></tbody></table></div>
+      <div class="table-foot"><span id="register-count">—</span><span>Risk scores are model estimates, not incident probabilities.</span></div>
+    </section>
+
+    <section class="scenario-grid" id="scenario-lab">
+      <article class="panel scenario-panel"><div class="panel-heading"><div><p class="eyebrow">04 / WHAT-IF ANALYSIS</p><h2>Disruption scenario lab</h2><p class="subheading">Introduce a synthetic service disruption and observe the modelled cascade.</p></div><span class="lab-mark">C / 04</span></div>
+        <form id="scenario-form" class="scenario-form">
+          <label>Asset to disrupt<select id="scenario-asset" required></select></label>
+          <div class="range-row"><label for="scenario-severity">Disruption severity</label><output id="severity-value" for="scenario-severity">75 / 100</output></div>
+          <input id="scenario-severity" type="range" min="0" max="100" step="5" value="75">
+          <label>Scenario note<input id="scenario-note" maxlength="240" value="Synthetic provider outage" placeholder="Describe the scenario"></label>
+          <button class="button button-primary" type="submit">Run propagation model <span aria-hidden="true">→</span></button>
+          <p class="form-foot">Runs locally against the example dataset. No operational systems are contacted.</p>
+        </form>
+      </article>
+      <article class="panel results-panel" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">SCENARIO OUTPUT</p><h2>System impact</h2><p class="subheading" id="scenario-caption">Run a scenario to populate the impact analysis.</p></div><span class="status-dot"></span></div>
+        <div id="scenario-results" class="scenario-results"><div class="result-placeholder"><span>◎</span><strong>Awaiting simulation</strong><small>Choose an asset and disruption severity.</small></div></div>
+      </article>
+    </section>
+
+    <section class="footnote-grid">
+      <article class="panel note-card"><span class="note-number">A</span><div><h3>Model boundary</h3><p>CINDER is an analytical prototype using illustrative data. It is not connected to live control systems, sensors, operators or production datasets.</p></div></article>
+      <article class="panel note-card"><span class="note-number">B</span><div><h3>Interpretation</h3><p>Outputs are deterministic scenario estimates under stated assumptions. Validate topology, edge strength, confidence and recovery assumptions before operational use.</p></div></article>
+    </section>
+    <footer><span>© CINDER · INFRASTRUCTURE DEPENDENCY &amp; RISK ENGINE</span><span>MODEL v1.0.0 <i></i> DEFENSIVE DECISION SUPPORT</span></footer>
+  </main>
+
+  <dialog id="asset-dialog" class="asset-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close asset detail">×</button></form><div id="asset-detail"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
