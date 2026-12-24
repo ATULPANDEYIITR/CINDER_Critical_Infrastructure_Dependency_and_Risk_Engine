@@ -323,7 +323,7 @@ async function importSnapshot(file) {
 }
 
 function exportSnapshot() {
-  const payload = { exported_at: new Date().toISOString(), model_version: "1.0.0",
+  const payload = { exported_at: new Date().toISOString(), model_version: "1.1.0",
     disclaimer: state.customData ? "User-supplied snapshot. Confirm provenance and authorisation before use." : "Synthetic demonstration data. Not an operational assessment.",
     snapshot: state.snapshot, analysis: state.report };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
