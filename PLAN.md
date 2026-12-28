@@ -16,7 +16,7 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 - [x] Responsive dashboard with topology, signals, risk register and scenario lab.
 - [x] Accessible focus states, labels, keyboard operation and reduced-motion support.
 - [x] API health, overview, inventory, custom analysis, blast-radius explanation and scenario endpoints.
-- [x] Unit and API contract tests for key behaviours and invalid inputs.
+- [x] Unit and API contract tests for key behaviours and invalid inputs.\n- [x] Topology and observation-quality diagnostics for connectivity, coverage, weak edges and provider concentration.\n- [x] Reproducibility manifests and SHA-256 snapshot fingerprints.\n- [x] Spreadsheet-safe CSV risk-register exports for demonstration and validated custom snapshots.\n- [x] Configurable request-body limits, request IDs, process-local metrics and readiness checks.
 - [x] Runtime/dev dependency separation, GitHub Actions CI and Dependabot.
 - [x] Environment example, ignore rules, Docker image and hardened Compose profile.
 - [x] README, architecture, model card, data dictionary, security, deployment, changelog and progress documentation.

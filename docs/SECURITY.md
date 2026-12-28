@@ -5,9 +5,7 @@
 - Pydantic models reject unknown fields, constrain numeric ranges and validate graph references and duplicate IDs/edges.
 - Scenario severity is constrained to 0–100; missing assets return HTTP 404 and invalid payloads return HTTP 422.
 - Browser records are inserted through DOM text nodes rather than interpreted as HTML.
-- The service adds Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy headers.
-- Mutating API requests are bounded by a configurable 1 MiB request-body limit; responses carry a validated X-Request-ID correlation header.
-- Readiness checks verify the local dashboard assets and demo snapshot; process-local request counters and latency summaries are available for diagnostics.
+- The service adds Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy headers.\n- Mutating API requests are bounded by a configurable 1 MiB request-body limit; responses carry a validated X-Request-ID correlation header.\n- Readiness checks verify the local dashboard assets and demo snapshot; process-local request counters and latency summaries are available for diagnostics.
 - Dashboard and API share an origin. No third-party scripts, remote fonts or analytics are loaded.
 - The container runs as a non-root user, drops Linux capabilities and has a read-only root filesystem in Compose.
 - Environment files, private keys, caches and local databases are ignored by Git. The current application requires no secret.

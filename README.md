@@ -9,10 +9,10 @@ CINDER is a defensive decision-support prototype for understanding how essential
 - Validated inventory of assets and directed dependency relationships.
 - Asset risk estimates based on criticality, exposure, likelihood, impact, confidence and mitigation status.
 - Bounded provider-to-dependent risk propagation and non-mutating disruption scenarios.
-- Circular dependency warnings, strongest-path blast-radius explanations and dependency-driven risk attribution.
+- Circular dependency warnings, strongest-path blast-radius explanations and dependency-driven risk attribution.\n- Topology-quality diagnostics for graph connectivity, observation coverage, low-confidence signals, weak edges and provider concentration.
 - Simultaneous multi-asset disruption scenarios with before/after comparison.
 - Stateless analysis of validated user-supplied JSON snapshots (up to the schema limits) and JSON round-trip export/import.
-- Responsive dashboard with topology, priority signals, searchable risk register, asset details, scenario lab and JSON export.
+- Reproducibility manifest with a SHA-256 snapshot fingerprint and spreadsheet-safe CSV risk-register export.\n- Bounded API request bodies, request correlation IDs, readiness checks and process-local request metrics.\n- Responsive dashboard with topology, priority signals, searchable risk register, asset details, scenario lab and JSON export.
 - FastAPI service, OpenAPI documentation, automated tests and baseline browser security headers.
 
 ## Quick start
@@ -33,7 +33,7 @@ The process reads the following environment variables. Copy .env.example as a re
 | --- | --- | --- |
 | CINDER_HOST | 127.0.0.1 | Uvicorn bind address |
 | CINDER_PORT | 8000 | HTTP port |
-| LOG_LEVEL | info | Uvicorn log level |
+| LOG_LEVEL | info | Uvicorn log level |\n| CINDER_MAX_REQUEST_BODY_BYTES | 1048576 | Maximum request body size in bytes (default 1 MiB) |
 
 Keep development bound to loopback. Bind to 0.0.0.0 only inside a container or behind approved network ingress.
 
@@ -41,9 +41,9 @@ Keep development bound to loopback. Bind to 0.0.0.0 only inside a container or b
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | /api/health | Liveness response and version |
+| GET | /api/health | Liveness response and version |\n| GET | /api/ready | Readiness checks for the snapshot and dashboard assets |\n| GET | /api/metrics | Process-local request counts and latency summary |
 | GET | /api/v1/overview | Summary metrics |
-| GET | /api/v1/analysis | Ranked risk analysis, edges and warnings |
+| GET | /api/v1/analysis | Ranked risk analysis, edges, warnings and quality diagnostics |\n| GET | /api/v1/analysis/quality | Topology and risk-observation quality diagnostics |\n| GET | /api/v1/analysis/manifest | Model version, scoring configuration and snapshot fingerprint |\n| GET/POST | /api/v1/exports/risk-register.csv | Download a CSV register for the demo or validated custom snapshot |
 | GET | /api/v1/analysis/{asset_id} | Asset profile and direct relationships |
 | GET | /api/v1/assets | Analysed asset inventory |
 | GET | /api/v1/dependencies | Directed dependency list |
@@ -81,9 +81,9 @@ Run **docker compose up --build** from the repository root. The dashboard is pub
 ## Architecture
 
 - src/cinder/models.py: strict Pydantic models and referential-integrity checks.
-- src/cinder/engine.py: scoring, cascade propagation, cycle detection and scenarios.
+- src/cinder/engine.py: scoring, cascade propagation, cycle detection and scenarios.\n- src/cinder/quality.py: weakly connected components, coverage and topology-quality findings.\n- src/cinder/reporting.py: reproducibility manifests, SHA-256 fingerprints and spreadsheet-safe CSV.
 - src/cinder/demo.py: synthetic demonstration dataset.
-- src/cinder/api.py: FastAPI endpoints and dashboard hosting.
+- src/cinder/api.py: FastAPI endpoints and dashboard hosting.\n- src/cinder/middleware.py: request-size enforcement, request IDs and structured request logs.\n- src/cinder/observability.py: thread-safe process-local request metrics.
 - web/: responsive dashboard and interactive dependency graph.
 - tests/: engine and API contract tests.
 
@@ -96,6 +96,6 @@ Run **docker compose up --build** from the repository root. The dashboard is pub
 
 ## Production-readiness boundary
 
-This repository provides a tested application foundation and container/CI configuration, but it is not an approved production deployment. Before using real infrastructure data, implement and review identity and role-based access, tenant/data isolation, durable storage, an authenticated ingestion adapter, audit trails, monitoring, backup/recovery and threat modelling. Validate model assumptions with domain owners and perform independent security testing in an authorised environment. Do not expose this prototype to the public internet or use synthetic outputs as an operational decision by themselves.
+This repository provides a tested application foundation and container/CI configuration, but it is not an approved production deployment. Before using real infrastructure data, implement and review identity and role-based access, tenant/data isolation, durable storage, an authenticated ingestion adapter, durable audit trails, centralised monitoring, rate limiting, backup/recovery and threat modelling. The new request metrics reset on process restart and do not provide a durable audit trail. Validate model assumptions with domain owners and perform independent security testing in an authorised environment. Do not expose this prototype to the public internet or use synthetic outputs as an operational decision by themselves.
 
 See docs/SECURITY.md, docs/DEPLOYMENT.md and PLAN.md for the remaining production gates.
