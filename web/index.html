@@ -18,9 +18,9 @@
       <span><strong>CINDER</strong><small>DEPENDENCY INTELLIGENCE</small></span>
     </a>
     <nav class="topnav" aria-label="Main navigation">
-      <a class="active" href="#overview">Overview</a><a href="#network">Dependency map</a><a href="#risk-register">Risk register</a><a href="#scenario-lab">Scenario lab</a>
+      <a class="active" href="#overview">Overview</a><a href="#network">Dependency map</a><a href="#data-quality">Data quality</a><a href="#risk-register">Risk register</a><a href="#scenario-lab">Scenario lab</a>
     </nav>
-    <div class="top-actions"><span class="environment" id="environment-label"><i></i> SYNTHETIC DATA</span><button id="import-button" class="button button-quiet" type="button">Import snapshot</button><input id="snapshot-file" type="file" accept=".json,application/json" hidden><button id="export-button" class="button button-quiet" type="button">Export JSON <span aria-hidden="true">↗</span></button></div>
+    <div class="top-actions"><span class="environment" id="environment-label"><i></i> SYNTHETIC DATA</span><button id="import-button" class="button button-quiet" type="button">Import snapshot</button><input id="snapshot-file" type="file" accept=".json,application/json" hidden><button id="export-button" class="button button-quiet" type="button">Export JSON <span aria-hidden="true">↗</span></button><button id="csv-export-button" class="button button-quiet" type="button">Export CSV</button></div>
   </header>
 
   <main class="page">
@@ -52,14 +52,34 @@
       </aside>
     </section>
 
+
+    <section class="panel quality-panel" id="data-quality" aria-labelledby="quality-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">03 / TOPOLOGY HEALTH</p>
+          <h2 id="quality-heading">Topology &amp; observation quality</h2>
+          <p class="subheading">Coverage and structural diagnostics for the active snapshot.</p>
+        </div>
+        <span class="count-pill" id="quality-finding-count" aria-label="Quality findings">0</span>
+      </div>
+      <div class="quality-grid">
+        <article class="quality-stat"><span>DEPENDENCY COVERAGE</span><strong id="quality-dependency-coverage">—</strong><small>Assets with at least one declared link</small></article>
+        <article class="quality-stat"><span>SIGNAL COVERAGE</span><strong id="quality-signal-coverage">—</strong><small>Assets with one or more observations</small></article>
+        <article class="quality-stat"><span>CONNECTED COMPONENTS</span><strong id="quality-components">—</strong><small>Weakly connected graph groups</small></article>
+        <article class="quality-stat"><span>PROVIDER CONCENTRATION</span><strong id="quality-concentrated">—</strong><small>Providers above the screening threshold</small></article>
+      </div>
+      <div class="quality-findings" id="quality-findings" aria-live="polite"></div>
+      <p class="quality-note">These are screening diagnostics, not reliability certifications or proof that undeclared dependencies do not exist.</p>
+    </section>
+
     <section class="panel register-panel" id="risk-register">
-      <div class="panel-heading register-heading"><div><p class="eyebrow">03 / PRIORITISATION</p><h2>Infrastructure risk register</h2><p class="subheading">Ranked by propagated risk, then criticality.</p></div><div class="filters"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="asset-search" type="search" placeholder="Search assets or sectors" aria-label="Search assets or sectors"></label><select id="band-filter" aria-label="Filter by risk level"><option value="all">All risk levels</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option></select></div></div>
+      <div class="panel-heading register-heading"><div><p class="eyebrow">04 / PRIORITISATION</p><h2>Infrastructure risk register</h2><p class="subheading">Ranked by propagated risk, then criticality.</p></div><div class="filters"><label class="searchbox"><span aria-hidden="true">⌕</span><input id="asset-search" type="search" placeholder="Search assets or sectors" aria-label="Search assets or sectors"></label><select id="band-filter" aria-label="Filter by risk level"><option value="all">All risk levels</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option></select></div></div>
       <div class="table-wrap"><table><thead><tr><th>ASSET / SECTOR</th><th>RISK SCORE</th><th>LEVEL</th><th>CRITICALITY</th><th>DEPENDENTS</th><th>BLAST RADIUS</th></tr></thead><tbody id="asset-rows"><tr><td colspan="6" class="loading-row">Calculating asset exposure…</td></tr></tbody></table></div>
       <div class="table-foot"><span id="register-count">—</span><span>Risk scores are model estimates, not incident probabilities.</span></div>
     </section>
 
     <section class="scenario-grid" id="scenario-lab">
-      <article class="panel scenario-panel"><div class="panel-heading"><div><p class="eyebrow">04 / WHAT-IF ANALYSIS</p><h2>Disruption scenario lab</h2><p class="subheading">Introduce a synthetic service disruption and observe the modelled cascade.</p></div><span class="lab-mark">C / 04</span></div>
+      <article class="panel scenario-panel"><div class="panel-heading"><div><p class="eyebrow">05 / WHAT-IF ANALYSIS</p><h2>Disruption scenario lab</h2><p class="subheading">Introduce a synthetic service disruption and observe the modelled cascade.</p></div><span class="lab-mark">C / 04</span></div>
         <form id="scenario-form" class="scenario-form">
           <label>Assets to disrupt<select id="scenario-assets" multiple size="4" required aria-describedby="scenario-assets-help"></select><small id="scenario-assets-help" class="field-help">Select one or more services. Use Ctrl or Command to select multiple.</small></label>
           <div class="range-row"><label for="scenario-severity">Disruption severity</label><output id="severity-value" for="scenario-severity">75 / 100</output></div>

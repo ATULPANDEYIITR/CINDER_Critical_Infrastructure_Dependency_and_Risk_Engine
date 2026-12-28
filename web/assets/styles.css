@@ -204,3 +204,28 @@ footer i { width: 5px; height: 5px; margin: 0 5px 1px; background: var(--green);
 .blast-path-copy strong { color: #e0e7f2; font-size: 10px; }
 .blast-path-copy small { color: var(--muted); font-size: 8px; overflow-wrap: anywhere; }
 .blast-path-score { color: #e9a7ae; white-space: nowrap; font-size: 9px; }
+
+
+/* Topology and observation quality diagnostics */
+.quality-panel { margin-bottom: 17px; }
+.quality-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-top: 17px; }
+.quality-stat { min-width: 0; padding: 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(11,16,27,.56); }
+.quality-stat > span, .quality-stat > strong, .quality-stat > small { display: block; }
+.quality-stat > span { color: #9da9bd; font-size: 9px; letter-spacing: .11em; font-weight: 750; }
+.quality-stat > strong { margin-top: 7px; font-size: 25px; letter-spacing: -.04em; }
+.quality-stat > small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.quality-findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 13px; }
+.quality-finding { padding: 11px 13px; border: 1px solid var(--line); border-left: 2px solid var(--blue); border-radius: 9px; background: rgba(11,16,27,.48); }
+.quality-finding.severity-warning { border-left-color: var(--amber); }
+.quality-finding > strong { color: #dce4f1; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.quality-finding > p { margin: 4px 0; color: var(--muted); font-size: 10px; }
+.quality-finding > small { color: #8491a7; font-size: 9px; }
+.quality-note, .quality-empty { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
+.quality-empty { padding: 12px 0; }
+@media (max-width: 900px) { .quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .quality-findings { grid-template-columns: 1fr; }
+  .quality-grid { gap: 8px; }
+  .quality-stat { padding: 11px; }
+  .quality-stat > strong { font-size: 22px; }
+}
