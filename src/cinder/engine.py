@@ -5,7 +5,8 @@ import heapq
 from collections import defaultdict
 from typing import Any
 
-from .models import InfrastructureSnapshot\nfrom .quality import analyze_quality
+from .models import InfrastructureSnapshot
+from .quality import analyze_quality
 
 PROPAGATION_FACTOR = 0.62
 CONVERGENCE_TOLERANCE = 1e-7
@@ -257,7 +258,8 @@ def analyze(snapshot: InfrastructureSnapshot,
                 row["potential_single_point_of_failure"] for row in rows
             ),
         },
-        "assets": rows, "dependencies": edges, "warnings": warnings,\n        "quality": analyze_quality(snapshot),
+        "assets": rows, "dependencies": edges, "warnings": warnings,
+        "quality": analyze_quality(snapshot),
         "convergence": {"tolerance": CONVERGENCE_TOLERANCE,
                         "max_iterations": MAX_ITERATIONS,
                         "propagation_factor": PROPAGATION_FACTOR},
