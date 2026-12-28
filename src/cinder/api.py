@@ -12,7 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .demo import build_demo_snapshot
 from .engine import analyze, analyze_asset, blast_radius, simulate_disruption, simulate_disruptions
-from .quality import analyze_quality\nfrom .reporting import build_analysis_manifest, build_risk_register_csv\nfrom .middleware import RequestGuardMiddleware
+from .quality import analyze_quality
+from .reporting import build_analysis_manifest, build_risk_register_csv
+from .middleware import RequestGuardMiddleware
 from .observability import PROCESS_METRICS
 from .models import (
     BlastRadiusRequest,
