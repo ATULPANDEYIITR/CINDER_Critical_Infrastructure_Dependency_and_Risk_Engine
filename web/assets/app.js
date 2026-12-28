@@ -330,7 +330,7 @@ function populateScenarioAssets() {
 
 async function importSnapshot(file) {
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { showToast("Snapshot file must be 5 MB or smaller."); return; }
+  if (file.size > 1024 * 1024) { showToast("Snapshot file must be 1 MB or smaller."); return; }
   try {
     const parsed = JSON.parse(await file.text());
     const candidate = parsed && parsed.snapshot && parsed.analysis ? parsed.snapshot : parsed;

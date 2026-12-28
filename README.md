@@ -9,10 +9,13 @@ CINDER is a defensive decision-support prototype for understanding how essential
 - Validated inventory of assets and directed dependency relationships.
 - Asset risk estimates based on criticality, exposure, likelihood, impact, confidence and mitigation status.
 - Bounded provider-to-dependent risk propagation and non-mutating disruption scenarios.
-- Circular dependency warnings, strongest-path blast-radius explanations and dependency-driven risk attribution.\n- Topology-quality diagnostics for graph connectivity, observation coverage, low-confidence signals, weak edges and provider concentration.
+- Circular dependency warnings, strongest-path blast-radius explanations and dependency-driven risk attribution.
+- Topology-quality diagnostics for graph connectivity, observation coverage, low-confidence signals, weak edges and provider concentration, surfaced in the dashboard.
 - Simultaneous multi-asset disruption scenarios with before/after comparison.
 - Stateless analysis of validated user-supplied JSON snapshots (up to the schema limits) and JSON round-trip export/import.
-- Reproducibility manifest with a SHA-256 snapshot fingerprint and spreadsheet-safe CSV risk-register export.\n- Bounded API request bodies, request correlation IDs, readiness checks and process-local request metrics.\n- Responsive dashboard with topology, priority signals, searchable risk register, asset details, scenario lab and JSON export.
+- Reproducibility manifest with a SHA-256 snapshot fingerprint and spreadsheet-safe CSV risk-register export, including a dashboard download control.
+- Bounded API request bodies, request correlation IDs, readiness checks and process-local request metrics.
+- Responsive dashboard with topology, priority signals, searchable risk register, asset details, scenario lab and JSON export.
 - FastAPI service, OpenAPI documentation, automated tests and baseline browser security headers.
 
 ## Quick start
@@ -33,7 +36,8 @@ The process reads the following environment variables. Copy .env.example as a re
 | --- | --- | --- |
 | CINDER_HOST | 127.0.0.1 | Uvicorn bind address |
 | CINDER_PORT | 8000 | HTTP port |
-| LOG_LEVEL | info | Uvicorn log level |\n| CINDER_MAX_REQUEST_BODY_BYTES | 1048576 | Maximum request body size in bytes (default 1 MiB) |
+| LOG_LEVEL | info | Uvicorn log level |
+| CINDER_MAX_REQUEST_BODY_BYTES | 1048576 | Maximum request body size in bytes (default 1 MiB) |
 
 Keep development bound to loopback. Bind to 0.0.0.0 only inside a container or behind approved network ingress.
 
@@ -41,9 +45,14 @@ Keep development bound to loopback. Bind to 0.0.0.0 only inside a container or b
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | /api/health | Liveness response and version |\n| GET | /api/ready | Readiness checks for the snapshot and dashboard assets |\n| GET | /api/metrics | Process-local request counts and latency summary |
+| GET | /api/health | Liveness response and version |
+| GET | /api/ready | Readiness checks for the snapshot and dashboard assets |
+| GET | /api/metrics | Process-local request counts and latency summary |
 | GET | /api/v1/overview | Summary metrics |
-| GET | /api/v1/analysis | Ranked risk analysis, edges, warnings and quality diagnostics |\n| GET | /api/v1/analysis/quality | Topology and risk-observation quality diagnostics |\n| GET | /api/v1/analysis/manifest | Model version, scoring configuration and snapshot fingerprint |\n| GET/POST | /api/v1/exports/risk-register.csv | Download a CSV register for the demo or validated custom snapshot |
+| GET | /api/v1/analysis | Ranked risk analysis, edges, warnings and quality diagnostics |
+| GET | /api/v1/analysis/quality | Topology and risk-observation quality diagnostics |
+| GET | /api/v1/analysis/manifest | Model version, scoring configuration and snapshot fingerprint |
+| GET/POST | /api/v1/exports/risk-register.csv | Download a CSV register for the demo or validated custom snapshot |
 | GET | /api/v1/analysis/{asset_id} | Asset profile and direct relationships |
 | GET | /api/v1/assets | Analysed asset inventory |
 | GET | /api/v1/dependencies | Directed dependency list |
@@ -81,9 +90,13 @@ Run **docker compose up --build** from the repository root. The dashboard is pub
 ## Architecture
 
 - src/cinder/models.py: strict Pydantic models and referential-integrity checks.
-- src/cinder/engine.py: scoring, cascade propagation, cycle detection and scenarios.\n- src/cinder/quality.py: weakly connected components, coverage and topology-quality findings.\n- src/cinder/reporting.py: reproducibility manifests, SHA-256 fingerprints and spreadsheet-safe CSV.
+- src/cinder/engine.py: scoring, cascade propagation, cycle detection and scenarios.
+- src/cinder/quality.py: weakly connected components, coverage and topology-quality findings.
+- src/cinder/reporting.py: reproducibility manifests, SHA-256 fingerprints and spreadsheet-safe CSV.
 - src/cinder/demo.py: synthetic demonstration dataset.
-- src/cinder/api.py: FastAPI endpoints and dashboard hosting.\n- src/cinder/middleware.py: request-size enforcement, request IDs and structured request logs.\n- src/cinder/observability.py: thread-safe process-local request metrics.
+- src/cinder/api.py: FastAPI endpoints and dashboard hosting.
+- src/cinder/middleware.py: request-size enforcement, request IDs and structured request logs.
+- src/cinder/observability.py: thread-safe process-local request metrics.
 - web/: responsive dashboard and interactive dependency graph.
 - tests/: engine and API contract tests.
 

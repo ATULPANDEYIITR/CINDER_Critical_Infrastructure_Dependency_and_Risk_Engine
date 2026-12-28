@@ -24,17 +24,17 @@
 
 ## Priority 1 — next analytical and developer-experience milestones
 
-| # | Development opportunity | Expected engineering outcome |
-|---:|---|---|
-| 14 | Dashboard quality panel | Show topology coverage, signal coverage and actionable findings in the browser |
-| 15 | CSV export control in dashboard | Download the active validated snapshot's risk register |
-| 16 | Scenario comparison | Compare two or more non-mutating scenarios against one baseline |
-| 17 | Sensitivity analysis | Vary confidence, edge strength and propagation assumptions within bounded ranges |
-| 18 | Strongly connected components | Explain complete dependency-cycle groups without relying on recursive traversal |
-| 19 | Topology diff | Compare two snapshot fingerprints and identify added/removed/changed assets, edges and signals |
-| 20 | API contract tests | Snapshot OpenAPI schemas and enforce backwards-compatible response contracts |
-| 21 | Performance baseline | Benchmark 500 assets / 5,000 dependencies with documented hardware and repeatable fixtures |
-| 22 | Frontend quality assurance | Add DOM-level, accessibility and browser end-to-end coverage |
+| # | Development opportunity | Expected engineering outcome | Status |
+|---:|---|---|---|
+| 14 | Dashboard quality panel | Show topology coverage, signal coverage and actionable findings in the browser | Complete on branch |
+| 15 | CSV export control in dashboard | Download the active validated snapshot's risk register | Complete on branch |
+| 16 | Scenario comparison | Compare two or more non-mutating scenarios against one baseline | Planned |
+| 17 | Sensitivity analysis | Vary confidence, edge strength and propagation assumptions within bounded ranges | Planned |
+| 18 | Strongly connected components | Explain complete dependency-cycle groups without relying on recursive traversal | Planned |
+| 19 | Topology diff | Compare two snapshot fingerprints and identify added/removed/changed assets, edges and signals | Planned |
+| 20 | API contract tests | Snapshot OpenAPI schemas and enforce backwards-compatible response contracts | Planned |
+| 21 | Performance baseline | Benchmark 500 assets / 5,000 dependencies with documented hardware and repeatable fixtures | Planned |
+| 22 | Frontend quality assurance | Add DOM-level, accessibility and browser end-to-end coverage | Planned |
 
 ## Priority 2 — governed enterprise foundations
 

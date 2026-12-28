@@ -5,7 +5,7 @@
 ### Added
 - Topology and observation-quality diagnostics, including weakly connected components, isolated assets, signal coverage, low-confidence observations, weak edges and provider concentration.
 - SHA-256 snapshot fingerprints and reproducibility manifests.
-- Spreadsheet-safe CSV risk-register export for demo and validated custom snapshots.
+- Spreadsheet-safe CSV risk-register export for demo and validated custom snapshots.\n- Dashboard quality panel and CSV download control for the active snapshot.
 - Request-body size enforcement, request correlation IDs, readiness checks and process-local request metrics.
 
 ### Security

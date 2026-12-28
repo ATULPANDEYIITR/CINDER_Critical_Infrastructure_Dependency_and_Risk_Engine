@@ -16,7 +16,8 @@ Useful commands: docker compose logs -f cinder, docker compose ps and docker com
 
 - CINDER_HOST: bind address. Container deployments use 0.0.0.0 inside the container; keep the host port loopback-bound unless approved ingress is configured.
 - CINDER_PORT: application port, default 8000.
-- LOG_LEVEL: Uvicorn logging threshold.\n- CINDER_MAX_REQUEST_BODY_BYTES: maximum accepted POST/PUT/PATCH body size in bytes; defaults to 1048576 (1 MiB).
+- LOG_LEVEL: Uvicorn logging threshold.
+- CINDER_MAX_REQUEST_BODY_BYTES: maximum accepted POST/PUT/PATCH body size in bytes; defaults to 1048576 (1 MiB).
 
 The process environment is authoritative. The application does not load .env files automatically.
 
