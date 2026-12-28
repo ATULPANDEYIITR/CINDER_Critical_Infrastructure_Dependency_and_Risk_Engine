@@ -88,7 +88,7 @@ def analyze_quality(snapshot: InfrastructureSnapshot) -> dict[str, Any]:
             "code": code,
             "severity": severity,
             "message": message,
-            "affected_asset_ids": sorted(affected_asset_ids),
+            "affected_asset_ids": sorted(set(affected_asset_ids)),
         })
 
     if isolated:
@@ -109,9 +109,10 @@ def analyze_quality(snapshot: InfrastructureSnapshot) -> dict[str, Any]:
             without_signals,
         )
     if low_confidence:
+        low_confidence_set = set(low_confidence)
         low_confidence_assets = [
             signal.asset_id for signal in snapshot.signals
-            if signal.id in set(low_confidence)
+            if signal.id in low_confidence_set
         ]
         add_finding(
             "LOW_CONFIDENCE_SIGNALS", "warning",

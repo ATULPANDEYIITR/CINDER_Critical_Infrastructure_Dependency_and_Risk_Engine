@@ -55,8 +55,9 @@ def build_analysis_manifest(snapshot: InfrastructureSnapshot) -> dict[str, Any]:
 
 
 def _spreadsheet_safe(value: str) -> str:
-    """Prevent text cells from being interpreted as spreadsheet formulas."""
-    if value.startswith(("=", "+", "-", "@", "\t", "\r")):
+    """Neutralise formula markers after any leading spreadsheet whitespace."""
+    candidate = value.lstrip(" \t\r\n")
+    if candidate.startswith(("=", "+", "-", "@")):
         return "'" + value
     return value
 

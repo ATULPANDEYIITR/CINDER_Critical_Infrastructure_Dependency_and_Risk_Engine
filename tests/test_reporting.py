@@ -36,3 +36,20 @@ def test_csv_register_neutralises_formula_like_text_cells():
     assert rows[0]["asset_name"].startswith("'=")
     assert rows[0]["sector"].startswith("'+")
     assert rows[0]["risk_band"] in {"low", "moderate", "high", "critical"}
+
+
+def test_csv_register_neutralises_formula_markers_after_leading_whitespace():
+    risky_values = [
+        " =HYPERLINK(\"https://invalid.example\")",
+        "\t+SUM(1,1)",
+        "\r-1+1",
+        "\n@SUM(1,1)",
+    ]
+    for index, value in enumerate(risky_values):
+        snapshot = InfrastructureSnapshot(
+            assets=[Asset(
+                id="asset-one", name=f"Asset {index}", sector=value, criticality=3,
+            )],
+        )
+        rows = list(csv.DictReader(io.StringIO(build_risk_register_csv(snapshot))))
+        assert rows[0]["sector"].startswith("'")
