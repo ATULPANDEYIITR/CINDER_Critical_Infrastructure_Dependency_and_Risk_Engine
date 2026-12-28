@@ -20,11 +20,11 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 - [x] Topology and observation-quality diagnostics for connectivity, coverage, weak edges and provider concentration.
 - [x] Reproducibility manifests and SHA-256 snapshot fingerprints.
 - [x] Spreadsheet-safe CSV risk-register exports for demonstration and validated custom snapshots.
-- [x] Configurable request-body limits, request IDs, process-local metrics and readiness checks.
+- [x] Configurable request-body limits, request IDs, process-local metrics and readiness checks.\n- [x] GitHub Actions container smoke-test job for Compose validation, Docker build and application readiness.
 - [x] Runtime/dev dependency separation, GitHub Actions CI and Dependabot.
 - [x] Environment example, ignore rules, Docker image and hardened Compose profile.
 - [x] README, architecture, model card, data dictionary, security, deployment, changelog and progress documentation.
-- [ ] Confirm hosted CI on all Python matrix versions.
+- [ ] Confirm hosted CI on all Python matrix versions and the new container smoke-test job for the latest branch commit.
 - [ ] Re-clone and verify from README instructions in an independent environment.
 - [ ] Production gate: approved data adapter, identity/access controls, persistence, audit and monitoring.
 - [ ] Production gate: domain validation, threat model, independent security assessment and recovery test.

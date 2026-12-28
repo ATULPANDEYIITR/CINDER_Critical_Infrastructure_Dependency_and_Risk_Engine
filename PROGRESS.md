@@ -1,47 +1,93 @@
 # CINDER progress
 
-**Current status:** advanced analytical foundation implemented and published; CI repair and advanced features have been pushed; final hosted verification is pending. Production deployment is not authorised or configured.
+**Current status:** advanced analytical and API-resilience development is committed to `feat/cinder-resilience-observability`. Draft PR #8 is open against `main`; it has not been merged. The default branch remains unchanged. The application is still a synthetic-data decision-support prototype and is not approved for real infrastructure information or operational use.
 
-## Completed
+## Repository baseline
 
-- Repository access verified for the owner account; default branch is main.
-- Preserved the initial state on branch backup-before-agent at the original commit.
-- Replaced the print-only application with a FastAPI dependency/risk service.
-- Added strict Pydantic models, synthetic topology, signal weighting, bounded cascade propagation, cycle warnings and reachability analysis.
-- Added a non-mutating disruption scenario endpoint.
-- Added a responsive dashboard with KPI summary, SVG dependency topology, priority signals, searchable risk register, asset detail dialog, scenario lab and JSON export.
-- Added tests for model validation, cycles, bounds, scenario propagation, immutability and API contracts.
-- Added runtime/dev dependency separation, CI workflow, Dependabot, environment template, Docker and Compose configuration.
-- Added README, delivery plan, changelog and architecture/security/deployment documents.
-- Corrected the dependency propagation direction: disruption at a provider now propagates to assets that require it.
-- Added strongest-path blast-radius explanations and dominant dependency risk attribution.
-- Added simultaneous multi-asset scenarios and stateless custom JSON snapshot analysis.
-- Added dashboard snapshot import, multi-select disruption controls and per-asset impact-path detail.
-- Fixed pytest import discovery by adding the repository root to pyproject.toml.
+- Repository: `ATULPANDEYIITR/CINDER_Critical_Infrastructure_Dependency_and_Risk_Engine`.
+- Assessed default branch: `main`.
+- Baseline commit: `092e1768e04fef264083661eacb3d2eb655eab40`.
+- Baseline tree: 33 tracked files.
+- Existing stack: Python 3.11+, FastAPI, Pydantic, vanilla JavaScript, pytest, Ruff, Docker Compose and GitHub Actions.
+- Existing model: synthetic 9-asset, 15-edge and 6-signal example topology.
+- Existing limits: no database, authentication, authorisation, durable audit log, tenant isolation, governed ingestion adapter or production deployment target.
+- Existing Dependabot pull requests were inspected and left unchanged.
+
+## Implemented on the development branch
+
+### Analytical quality and reporting
+- Added weakly connected component analysis and isolated-asset detection.
+- Added dependency and observation coverage metrics.
+- Added low-confidence signal and weak-edge screening.
+- Added provider concentration diagnostics and explanatory findings.
+- Added reproducibility manifests with model/schema metadata and a canonical SHA-256 snapshot fingerprint.
+- Added spreadsheet-safe CSV risk-register export for the demo snapshot and validated custom snapshots.
+- Hardened CSV sanitisation for formula markers preceded by spaces, tabs, carriage returns or line breaks.
+
+### API resilience and observability
+- Added a configurable 1 MiB default request-body limit for POST, PUT and PATCH.
+- Added validated or generated X-Request-ID values.
+- Added structured request logging without logging request bodies.
+- Added thread-safe process-local request/status/latency counters.
+- Added readiness checks for the in-memory snapshot and dashboard assets.
+- Added security headers to oversized-request rejection responses.
+
+### Dashboard and delivery
+- Added a topology/observation quality panel to the dashboard.
+- Added CSV export for the currently active demo or custom snapshot.
+- Aligned the snapshot import limit with the server's default request limit.
+- Updated Docker Compose to use the readiness endpoint for its health check.
+- Added a scheduled pip-audit dependency workflow.
+- Added a CI container smoke-test job to validate Compose, build the image, start the application and probe readiness.
+- Added a 35-item prioritised roadmap and refreshed README, architecture, security, deployment, plan and changelog documentation.
+
+## Added files
+
+- `src/cinder/quality.py`
+- `src/cinder/reporting.py`
+- `src/cinder/middleware.py`
+- `src/cinder/observability.py`
+- `tests/test_quality.py`
+- `tests/test_reporting.py`
+- `docs/ROADMAP.md`
+- `.github/workflows/security.yml`
+
+The final branch tree contains 41 tracked files. The pull request currently changes 23 existing/new paths.
 
 ## Verification evidence
 
-- Baseline: starter scaffold only; original test used an unconditional assertion.
-- Container DNS could not resolve github.com; a fresh clone was unavailable.
-- The initial hosted CI run failed during pytest collection because the repository root was absent from pytest's import path. Ruff and Python compilation passed. The project-root import-path fix is committed; the next hosted run must confirm it.
-- A clean temporary verification copy of the advanced backend completed 21 tests successfully under Python 3.13. The hosted matrix remains authoritative for the exact pushed tree and browser asset checks.
-- JavaScript syntax, Docker build and the full Python 3.11/3.12 matrix remain awaiting hosted runner capacity.
-- GitHub write access was confirmed and a fast-forward update to main succeeded.
-- Branch-protection details are unreadable through the connected integration (403).
-- The integration does not expose a tag-creation action. A backup branch exists; no force push or history rewrite was used.
-- No deployment target or production secrets were configured.
+- Baseline main-branch CI run `51503282915` completed successfully on Python 3.11, 3.12 and 3.13. Ruff, Python compilation, pytest and the Python 3.11 JavaScript syntax check passed.
+- Development-branch CI run `52221027656` completed successfully on commit `8f61d51f2ed585c47d8b4e9599d6622668f10d62`: all three Python matrix jobs passed lint, compilation and pytest; Python 3.11 also passed `node --check`.
+- Supply-chain audit run `52221573364` completed successfully on commit `9e90605508841b38db07a96ec7771e36c794d98d`.
+- Supply-chain audit run `52221878988` completed successfully on commit `1bbb39beb15201ecc3784e3a9aeadbfc608e2d69`.
+- Current branch head at this update: `2245208fb4e88ee5d7a43d2793c6b6dd27378f3d`.
+- CI run `52221986767` and dependency-audit run `52221986768` were queued for that head when this progress file was prepared. The newly added container smoke-test is therefore configured but not yet reported as passed.
+- Earlier transient branch runs failed after an automated source patch contained literal escaped line breaks; the source was corrected in subsequent commits. Other intermediate runs were cancelled by later pushes. Those historical failures are not presented as successful validation of the final tree.
 
-## Pending / blocked
+## Git and review state
 
-- Confirm hosted CI results after the import-path fix and advanced feature commit.
-- Fresh clone and independent README-only verification remain blocked by container DNS resolution for github.com.
-- Tag backup-before-agent was not created because no tag/reference-creation action is available; the backup branch exists.
-- Live data adapter, durable persistence, authentication/authorisation, audit, monitoring and recovery require approved operator requirements and infrastructure.
-- Production hosting and release are not configured.
+- Development branch: `feat/cinder-resilience-observability`.
+- Draft pull request: [#8 — CINDER resilience diagnostics, reporting and API hardening](https://github.com/ATULPANDEYIITR/CINDER_Critical_Infrastructure_Dependency_and_Risk_Engine/pull/8).
+- The branch has been pushed and the remote branch head verified through GitHub.
+- The branch history is additive and fast-forward only; no force-push or default-branch update was performed.
+- The pull request remains open and unmerged.
+- Current default branch remains at the baseline commit recorded above.
 
-## Next steps
+## Limitations and remaining gates
 
-1. Inspect hosted CI and fix any genuine failures.
-2. Re-run README steps in a network-enabled clean environment.
-3. Define approved data classification, asset taxonomy, edge semantics, user roles and retention.
-4. Complete security and domain validation before connecting real infrastructure data.
+- Local `git clone` and local test execution were unavailable in the agent container because DNS resolution for `github.com` failed. GitHub Actions is the authoritative test environment for the pushed branch.
+- Latest hosted CI, dependency audit and Docker readiness smoke-test results must be confirmed for the final branch head.
+- The request metrics are in-memory, process-local and reset on restart; they are not a durable audit trail or central monitoring.
+- No database schema, migration or persistent storage was introduced because the project has no approved persistence or data-governance requirements.
+- Authentication, MFA, RBAC, tenant isolation, durable audit, data retention, governed ingestion, central monitoring, rate limiting, encrypted backup/recovery and independent threat/security assessment remain unimplemented.
+- No live OT/SCADA connectivity, facility discovery, sensor integration or control action has been introduced.
+- No production deployment URL or credentials are configured.
+
+## Next development milestones
+
+1. Confirm the latest Python matrix, security audit and container readiness smoke-test results.
+2. Add scenario comparison, bounded sensitivity analysis and topology-diff workflows.
+3. Add strongly connected components and large-graph performance benchmarks.
+4. Add browser-level and accessibility regression tests.
+5. Obtain approved requirements for identity, roles, tenant boundaries, persistence, audit retention and data ingestion before implementing enterprise controls.
+6. Complete threat modelling, domain-owner validation and independent security testing before any real infrastructure data is accepted.

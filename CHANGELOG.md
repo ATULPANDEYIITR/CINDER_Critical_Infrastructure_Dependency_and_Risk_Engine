@@ -5,13 +5,14 @@
 ### Added
 - Topology and observation-quality diagnostics, including weakly connected components, isolated assets, signal coverage, low-confidence observations, weak edges and provider concentration.
 - SHA-256 snapshot fingerprints and reproducibility manifests.
-- Spreadsheet-safe CSV risk-register export for demo and validated custom snapshots.\n- Dashboard quality panel and CSV download control for the active snapshot.
+- Spreadsheet-safe CSV risk-register export for demo and validated custom snapshots.
+- Dashboard quality panel and CSV download control for the active snapshot.
 - Request-body size enforcement, request correlation IDs, readiness checks and process-local request metrics.
 
 ### Security
 - Enforce a configurable default 1 MiB limit for mutating API request bodies.
 - Neutralise formula-like values in exported CSV text fields.
-- Include correlation IDs and structured request metadata in application logs.
+- Include correlation IDs and structured request metadata in application logs.\n\n### DevOps\n- Add CI validation for Compose configuration, hardened image build and readiness endpoint smoke testing.
 
 ## [1.1.0] - 2026-12-24
 

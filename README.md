@@ -81,7 +81,7 @@ Install requirements-dev.txt, then run:
 - **pytest -q**
 - **node --check web/assets/app.js**
 
-GitHub Actions runs Python checks on versions 3.11, 3.12 and 3.13. The test configuration explicitly adds the project root to pytest's import path.
+GitHub Actions runs Python checks on versions 3.11, 3.12 and 3.13, checks dashboard JavaScript syntax, builds and starts the hardened Compose container, and probes its readiness endpoint. A separate scheduled workflow audits declared Python dependencies with pip-audit. The test configuration explicitly adds the project root to pytest's import path.
 
 ## Container
 
