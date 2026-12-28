@@ -1,6 +1,7 @@
 """FastAPI application exposing CINDER's analysis and scenario endpoints."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .demo import build_demo_snapshot
 from .engine import analyze, analyze_asset, blast_radius, simulate_disruption, simulate_disruptions
-from .quality import analyze_quality\nfrom .reporting import build_analysis_manifest, build_risk_register_csv\nfrom .models import (
+from .quality import analyze_quality\nfrom .reporting import build_analysis_manifest, build_risk_register_csv\nfrom .middleware import RequestGuardMiddleware
+from .observability import PROCESS_METRICS
+from .models import (
     BlastRadiusRequest,
     CombinedScenarioRequest,
     InfrastructureSnapshot,
@@ -29,6 +32,10 @@ app = FastAPI(
     docs_url="/api/docs",
     redoc_url=None,
     openapi_url="/api/openapi.json",
+)
+app.add_middleware(
+    RequestGuardMiddleware,
+    max_body_bytes=int(os.getenv("CINDER_MAX_REQUEST_BODY_BYTES", "1048576")),
 )
 
 
@@ -62,6 +69,26 @@ def home() -> FileResponse:
 @app.get("/api/health", tags=["system"])
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "CINDER", "version": __version__}
+
+
+@app.get("/api/ready", tags=["system"])
+def readiness() -> dict[str, Any]:
+    """Check the local resources required to serve the dashboard and demo analysis."""
+    checks = {
+        "demo_snapshot": _snapshot is not None,
+        "dashboard_index": (WEB_DIR / "index.html").is_file(),
+        "dashboard_assets": (WEB_DIR / "assets" / "app.js").is_file()
+        and (WEB_DIR / "assets" / "styles.css").is_file(),
+    }
+    if not all(checks.values()):
+        raise HTTPException(status_code=503, detail={"status": "not_ready", "checks": checks})
+    return {"status": "ready", "checks": checks}
+
+
+@app.get("/api/metrics", tags=["system"])
+def metrics() -> dict[str, Any]:
+    """Return process-local request metrics; values reset when the process restarts."""
+    return PROCESS_METRICS.snapshot()
 
 
 @app.get("/api/v1/overview", tags=["analysis"])

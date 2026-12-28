@@ -88,3 +88,26 @@ def test_combined_scenario_rejects_duplicate_assets_and_out_of_range_severity():
         "disruptions": [{"asset_id": "grid-control-west", "severity": 101}]
     })
     assert invalid.status_code == 422
+
+
+
+def test_readiness_metrics_and_request_correlation_headers():
+    response = client.get("/api/ready", headers={"X-Request-ID": "cinder-test-123"})
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert response.headers["x-request-id"] == "cinder-test-123"
+
+    metrics = client.get("/api/metrics")
+    assert metrics.status_code == 200
+    assert metrics.json()["requests_total"] >= 1
+    assert metrics.json()["scope"] == "current_process"
+
+
+def test_request_body_limit_rejects_oversized_payload():
+    response = client.post(
+        "/api/v1/analysis/custom",
+        content=b"x" * (1024 * 1024 + 1),
+        headers={"content-type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert response.headers.get("x-request-id")
