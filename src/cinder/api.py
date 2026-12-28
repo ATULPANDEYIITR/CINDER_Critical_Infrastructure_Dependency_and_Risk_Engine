@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .demo import build_demo_snapshot
 from .engine import analyze, analyze_asset, blast_radius, simulate_disruption, simulate_disruptions
-from .models import (
+from .quality import analyze_quality\nfrom .reporting import build_analysis_manifest, build_risk_register_csv\nfrom .models import (
     BlastRadiusRequest,
     CombinedScenarioRequest,
     InfrastructureSnapshot,
@@ -88,6 +88,38 @@ def asset_blast_radius(request: BlastRadiusRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Asset not found")
     return result
 
+
+
+@app.get("/api/v1/analysis/quality", tags=["analysis"])
+def analysis_quality() -> dict[str, Any]:
+    """Return topology and observation coverage diagnostics for the demo snapshot."""
+    return analyze_quality(_snapshot)
+
+
+@app.get("/api/v1/analysis/manifest", tags=["analysis"])
+def analysis_manifest() -> dict[str, Any]:
+    """Return a reproducibility manifest without exposing or persisting input data."""
+    return build_analysis_manifest(_snapshot)
+
+
+@app.get("/api/v1/exports/risk-register.csv", tags=["exports"])
+def export_risk_register() -> Response:
+    """Download a spreadsheet-safe CSV risk register for the demo snapshot."""
+    return Response(
+        content=build_risk_register_csv(_snapshot),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="cinder-risk-register.csv"'},
+    )
+
+
+@app.post("/api/v1/exports/risk-register.csv", tags=["exports"])
+def export_custom_risk_register(snapshot: InfrastructureSnapshot) -> Response:
+    """Download a spreadsheet-safe CSV register for a validated caller snapshot."""
+    return Response(
+        content=build_risk_register_csv(snapshot),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="cinder-risk-register.csv"'},
+    )
 
 @app.get("/api/v1/analysis/{asset_id}", tags=["analysis"])
 def asset_analysis(asset_id: str) -> dict[str, Any]:
