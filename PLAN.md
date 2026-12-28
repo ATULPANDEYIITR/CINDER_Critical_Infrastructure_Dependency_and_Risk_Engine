@@ -20,7 +20,8 @@ Build a defensive infrastructure-dependency analysis workspace that makes interd
 - [x] Topology and observation-quality diagnostics for connectivity, coverage, weak edges and provider concentration.
 - [x] Reproducibility manifests and SHA-256 snapshot fingerprints.
 - [x] Spreadsheet-safe CSV risk-register exports for demonstration and validated custom snapshots.
-- [x] Configurable request-body limits, request IDs, process-local metrics and readiness checks.\n- [x] GitHub Actions container smoke-test job for Compose validation, Docker build and application readiness.
+- [x] Configurable request-body limits, request IDs, process-local metrics and readiness checks.
+- [x] GitHub Actions container smoke-test job for Compose validation, Docker build and application readiness.
 - [x] Runtime/dev dependency separation, GitHub Actions CI and Dependabot.
 - [x] Environment example, ignore rules, Docker image and hardened Compose profile.
 - [x] README, architecture, model card, data dictionary, security, deployment, changelog and progress documentation.

@@ -12,7 +12,10 @@
 ### Security
 - Enforce a configurable default 1 MiB limit for mutating API request bodies.
 - Neutralise formula-like values in exported CSV text fields.
-- Include correlation IDs and structured request metadata in application logs.\n\n### DevOps\n- Add CI validation for Compose configuration, hardened image build and readiness endpoint smoke testing.
+- Include correlation IDs and structured request metadata in application logs.
+
+### DevOps
+- Add CI validation for Compose configuration, hardened image build and readiness endpoint smoke testing.
 
 ## [1.1.0] - 2026-12-24
 

@@ -60,8 +60,10 @@ The final branch tree contains 41 tracked files. The pull request currently chan
 - Development-branch CI run `52221027656` completed successfully on commit `8f61d51f2ed585c47d8b4e9599d6622668f10d62`: all three Python matrix jobs passed lint, compilation and pytest; Python 3.11 also passed `node --check`.
 - Supply-chain audit run `52221573364` completed successfully on commit `9e90605508841b38db07a96ec7771e36c794d98d`.
 - Supply-chain audit run `52221878988` completed successfully on commit `1bbb39beb15201ecc3784e3a9aeadbfc608e2d69`.
-- Current branch head at this update: `2245208fb4e88ee5d7a43d2793c6b6dd27378f3d`.
-- CI run `52221986767` and dependency-audit run `52221986768` were queued for that head when this progress file was prepared. The newly added container smoke-test is therefore configured but not yet reported as passed.
+- The latest feature and CI-configuration commit at review time was `2245208fb4e88ee5d7a43d2793c6b6dd27378f3d`; subsequent commits in this sequence update documentation and progress records.
+- Supply-chain audit run `52221986768` completed successfully for that feature/CI commit.
+- CI run `52221986767` was superseded by a later documentation push. Its Compose configuration-validation step passed, but the container build was cancelled before completion; the image build and readiness smoke test are not claimed as passed.
+- The newer branch-head CI and dependency-audit checks were queued/pending at the latest review. Confirm their terminal results from PR #8 before treating the complete branch as validated.
 - Earlier transient branch runs failed after an automated source patch contained literal escaped line breaks; the source was corrected in subsequent commits. Other intermediate runs were cancelled by later pushes. Those historical failures are not presented as successful validation of the final tree.
 
 ## Git and review state
