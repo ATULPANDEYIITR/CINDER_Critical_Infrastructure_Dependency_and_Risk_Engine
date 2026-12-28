@@ -110,6 +110,8 @@ def test_request_body_limit_rejects_oversized_payload():
         headers={"content-type": "application/json"},
     )
     assert response.status_code == 413
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
     assert response.headers.get("x-request-id")
 
 
