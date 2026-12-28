@@ -42,3 +42,28 @@ jobs:
       - name: Check dashboard JavaScript
         if: matrix.python-version == '3.11'
         run: node --check web/assets/app.js
+
+  container-smoke:
+    name: Container build and readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build and start the hardened container
+        run: docker compose up --build --detach
+      - name: Verify readiness endpoint
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/api/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Stop container
+        if: always()
+        run: docker compose down --volumes

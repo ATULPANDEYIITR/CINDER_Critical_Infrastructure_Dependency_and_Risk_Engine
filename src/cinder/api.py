@@ -1,16 +1,21 @@
 """FastAPI application exposing CINDER's analysis and scenario endpoints."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .demo import build_demo_snapshot
 from .engine import analyze, analyze_asset, blast_radius, simulate_disruption, simulate_disruptions
+from .quality import analyze_quality
+from .reporting import build_analysis_manifest, build_risk_register_csv
+from .middleware import RequestGuardMiddleware
+from .observability import PROCESS_METRICS
 from .models import (
     BlastRadiusRequest,
     CombinedScenarioRequest,
@@ -29,6 +34,10 @@ app = FastAPI(
     docs_url="/api/docs",
     redoc_url=None,
     openapi_url="/api/openapi.json",
+)
+app.add_middleware(
+    RequestGuardMiddleware,
+    max_body_bytes=int(os.getenv("CINDER_MAX_REQUEST_BODY_BYTES", "1048576")),
 )
 
 
@@ -64,6 +73,26 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "CINDER", "version": __version__}
 
 
+@app.get("/api/ready", tags=["system"])
+def readiness() -> dict[str, Any]:
+    """Check the local resources required to serve the dashboard and demo analysis."""
+    checks = {
+        "demo_snapshot": _snapshot is not None,
+        "dashboard_index": (WEB_DIR / "index.html").is_file(),
+        "dashboard_assets": (WEB_DIR / "assets" / "app.js").is_file()
+        and (WEB_DIR / "assets" / "styles.css").is_file(),
+    }
+    if not all(checks.values()):
+        raise HTTPException(status_code=503, detail={"status": "not_ready", "checks": checks})
+    return {"status": "ready", "checks": checks}
+
+
+@app.get("/api/metrics", tags=["system"])
+def metrics() -> dict[str, Any]:
+    """Return process-local request metrics; values reset when the process restarts."""
+    return PROCESS_METRICS.snapshot()
+
+
 @app.get("/api/v1/overview", tags=["analysis"])
 def overview() -> dict[str, Any]:
     return analyze(_snapshot)["summary"]
@@ -88,6 +117,38 @@ def asset_blast_radius(request: BlastRadiusRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Asset not found")
     return result
 
+
+
+@app.get("/api/v1/analysis/quality", tags=["analysis"])
+def analysis_quality() -> dict[str, Any]:
+    """Return topology and observation coverage diagnostics for the demo snapshot."""
+    return analyze_quality(_snapshot)
+
+
+@app.get("/api/v1/analysis/manifest", tags=["analysis"])
+def analysis_manifest() -> dict[str, Any]:
+    """Return a reproducibility manifest without exposing or persisting input data."""
+    return build_analysis_manifest(_snapshot)
+
+
+@app.get("/api/v1/exports/risk-register.csv", tags=["exports"])
+def export_risk_register() -> Response:
+    """Download a spreadsheet-safe CSV risk register for the demo snapshot."""
+    return Response(
+        content=build_risk_register_csv(_snapshot),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="cinder-risk-register.csv"'},
+    )
+
+
+@app.post("/api/v1/exports/risk-register.csv", tags=["exports"])
+def export_custom_risk_register(snapshot: InfrastructureSnapshot) -> Response:
+    """Download a spreadsheet-safe CSV register for a validated caller snapshot."""
+    return Response(
+        content=build_risk_register_csv(snapshot),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="cinder-risk-register.csv"'},
+    )
 
 @app.get("/api/v1/analysis/{asset_id}", tags=["analysis"])
 def asset_analysis(asset_id: str) -> dict[str, Any]:

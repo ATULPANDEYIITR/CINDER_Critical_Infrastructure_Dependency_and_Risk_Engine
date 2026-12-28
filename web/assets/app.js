@@ -43,6 +43,7 @@ async function loadData() {
 function render() {
   renderMetrics();
   renderSignals();
+  renderQuality();
   renderGraph();
   populateScenarioAssets();
   renderRegister();
@@ -84,6 +85,39 @@ function renderSignals() {
     row.append(top, bottom);
     host.append(row);
   });
+}
+
+
+function renderQuality() {
+  const quality = state.report.quality;
+  if (!quality) {
+    $("quality-findings").replaceChildren(element("p", "error-state", "Quality diagnostics are unavailable."));
+    return;
+  }
+  const metrics = quality.metrics;
+  $("quality-dependency-coverage").textContent = format(metrics.dependency_coverage_pct) + "%";
+  $("quality-signal-coverage").textContent = format(metrics.signal_coverage_pct) + "%";
+  $("quality-components").textContent = metrics.weakly_connected_component_count;
+  $("quality-concentrated").textContent = metrics.concentrated_provider_count;
+  const findings = quality.findings || [];
+  $("quality-finding-count").textContent = findings.length;
+  const host = $("quality-findings");
+  host.replaceChildren();
+  if (!findings.length) {
+    host.append(element("p", "quality-empty", "No topology or observation-quality findings were raised."));
+    return;
+  }
+  findings.slice(0, 6).forEach((finding) => {
+    const row = element("article", "quality-finding severity-" + finding.severity);
+    row.append(element("strong", "", finding.code.replaceAll("_", " ")));
+    row.append(element("p", "", finding.message));
+    const count = finding.affected_asset_ids?.length || 0;
+    row.append(element("small", "", count + " affected asset" + (count === 1 ? "" : "s")));
+    host.append(row);
+  });
+  if (findings.length > 6) {
+    host.append(element("p", "quality-note", (findings.length - 6) + " additional findings are available from the analysis API."));
+  }
 }
 
 function renderGraph() {
@@ -296,7 +330,7 @@ function populateScenarioAssets() {
 
 async function importSnapshot(file) {
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { showToast("Snapshot file must be 5 MB or smaller."); return; }
+  if (file.size > 1024 * 1024) { showToast("Snapshot file must be 1 MB or smaller."); return; }
   try {
     const parsed = JSON.parse(await file.text());
     const candidate = parsed && parsed.snapshot && parsed.analysis ? parsed.snapshot : parsed;
@@ -322,6 +356,39 @@ async function importSnapshot(file) {
   }
 }
 
+
+async function exportCsv() {
+  const button = $("csv-export-button");
+  button.disabled = true;
+  button.textContent = "Preparing CSV…";
+  try {
+    const options = state.customData
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "text/csv" },
+          body: JSON.stringify(state.snapshot)
+        }
+      : { headers: { Accept: "text/csv" } };
+    const response = await fetch("/api/v1/exports/risk-register.csv", options);
+    if (!response.ok) throw new Error("The CSV export could not be generated.");
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = element("a");
+    link.href = url;
+    link.download = "cinder-risk-register.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("Risk register CSV downloaded.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Export CSV";
+  }
+}
+
 function exportSnapshot() {
   const payload = { exported_at: new Date().toISOString(), model_version: "1.1.0",
     disclaimer: state.customData ? "User-supplied snapshot. Confirm provenance and authorisation before use." : "Synthetic demonstration data. Not an operational assessment.",
@@ -340,6 +407,7 @@ $("scenario-severity").addEventListener("input", () => {
 });
 $("scenario-form").addEventListener("submit", runScenario);
 $("export-button").addEventListener("click", exportSnapshot);
+$("csv-export-button").addEventListener("click", exportCsv);
 $("import-button").addEventListener("click", () => $("snapshot-file").click());
 $("snapshot-file").addEventListener("change", (event) => importSnapshot(event.target.files?.[0]));
 

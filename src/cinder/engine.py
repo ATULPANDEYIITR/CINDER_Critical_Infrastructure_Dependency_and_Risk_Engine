@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any
 
 from .models import InfrastructureSnapshot
+from .quality import analyze_quality
 
 PROPAGATION_FACTOR = 0.62
 CONVERGENCE_TOLERANCE = 1e-7
@@ -258,6 +259,7 @@ def analyze(snapshot: InfrastructureSnapshot,
             ),
         },
         "assets": rows, "dependencies": edges, "warnings": warnings,
+        "quality": analyze_quality(snapshot),
         "convergence": {"tolerance": CONVERGENCE_TOLERANCE,
                         "max_iterations": MAX_ITERATIONS,
                         "propagation_factor": PROPAGATION_FACTOR},
