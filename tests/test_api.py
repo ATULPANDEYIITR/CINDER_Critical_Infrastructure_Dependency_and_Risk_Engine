@@ -111,3 +111,36 @@ def test_request_body_limit_rejects_oversized_payload():
     )
     assert response.status_code == 413
     assert response.headers.get("x-request-id")
+
+
+
+def test_quality_manifest_and_risk_register_export_routes():
+    quality = client.get("/api/v1/analysis/quality")
+    assert quality.status_code == 200
+    assert quality.json()["metrics"]["asset_count"] == 9
+    assert quality.json()["metrics"]["dependency_count"] == 15
+
+    manifest = client.get("/api/v1/analysis/manifest")
+    assert manifest.status_code == 200
+    manifest_data = manifest.json()
+    assert len(manifest_data["snapshot_sha256"]) == 64
+    assert manifest_data["input_counts"]["assets"] == 9
+    assert manifest_data["scoring_configuration"]["max_iterations"] > 0
+
+    exported = client.get("/api/v1/exports/risk-register.csv")
+    assert exported.status_code == 200
+    assert "text/csv" in exported.headers["content-type"]
+    assert 'filename="cinder-risk-register.csv"' in exported.headers["content-disposition"]
+    assert "risk_score" in exported.text
+    assert "Western Grid Control" in exported.text
+
+
+def test_custom_snapshot_csv_export_validates_and_neutralises_formula_cells():
+    snapshot = build_demo_snapshot().model_dump(mode="json")
+    snapshot["assets"][0]["name"] = "=HYPERLINK(\"https://invalid.example\")"
+    response = client.post("/api/v1/exports/risk-register.csv", json=snapshot)
+    assert response.status_code == 200
+    assert "'=HYPERLINK" in response.text
+
+    invalid = client.post("/api/v1/exports/risk-register.csv", json={"assets": []})
+    assert invalid.status_code == 422
